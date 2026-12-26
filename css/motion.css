@@ -179,7 +179,8 @@ html {
   animation: fxBackdropFade 220ms var(--fx-ease-quint) both;
 }
 
-.modal-backdrop:not(.hidden) .modal {
+.modal-backdrop:not(.hidden) .modal,
+.modal-backdrop:not(.hidden) .modal-card {
   animation: fxModalSpringIn 320ms var(--fx-ease-quint) both;
 }
 
@@ -535,6 +536,7 @@ html {
   .fx-view-enter,
   .modal-backdrop:not(.hidden),
   .modal-backdrop:not(.hidden) .modal,
+  .modal-backdrop:not(.hidden) .modal-card,
   .notif-dropdown:not(.hidden) {
     animation: fxBackdropFade 150ms ease both !important;
     filter: none !important;

@@ -311,6 +311,12 @@
           <polyline points="15 18 9 12 15 6" />
         </svg>
       </button>
+      <button
+        id="stuSidebarCloseBtn"
+        class="sidebar-close-btn"
+        type="button"
+        aria-label="Close navigation menu"
+      >&times;</button>
     </div>
 
     <nav class="sidebar-nav">
@@ -772,6 +778,12 @@
           <polyline points="15 18 9 12 15 6" />
         </svg>
       </button>
+      <button
+        id="admSidebarCloseBtn"
+        class="sidebar-close-btn"
+        type="button"
+        aria-label="Close navigation menu"
+      >&times;</button>
     </div>
 
     <nav class="sidebar-nav">
@@ -976,7 +988,7 @@
           </select>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap table-wrap-cards">
           <table class="complaints-table complaints-table-main">
             <thead>
               <tr>
@@ -1224,7 +1236,7 @@
             </select>
           </div>
 
-          <div class="table-wrap">
+          <div class="table-wrap table-wrap-cards">
             <table class="complaints-table locations-table">
               <thead>
                 <tr>
@@ -1329,7 +1341,7 @@
 
       <!-- ADMIN SECTION: CENTRALIZED DATA & REPORTS -->
       <section id="admSecReports" class="hidden">
-        <section class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 20px;">
+        <section class="stats-grid rep-stats-grid" style="margin-bottom: 20px;">
           <article class="stat-card">
             <span class="stat-label">Available Datasets</span>
             <strong id="repTotalDatasets" class="stat-value">9</strong>
@@ -1671,7 +1683,7 @@
 
         <div class="modal-section">
           <h3>Priority Breakdown</h3>
-          <div id="spPriorityChart" class="category-chart" style="grid-template-columns: repeat(3, 1fr);"></div>
+          <div id="spPriorityChart" class="category-chart priority-chart-3"></div>
         </div>
 
         <div class="modal-section">

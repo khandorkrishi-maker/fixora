@@ -477,6 +477,21 @@
     });
     els.admMobileMenuBtn.addEventListener("click", openMobileSidebar);
     els.admSidebarBackdrop.addEventListener("click", closeMobileSidebar);
+    const stuCloseBtn = document.getElementById("stuSidebarCloseBtn");
+    const admCloseBtn = document.getElementById("admSidebarCloseBtn");
+    if (stuCloseBtn) stuCloseBtn.addEventListener("click", closeMobileSidebar);
+    if (admCloseBtn) admCloseBtn.addEventListener("click", closeMobileSidebar);
+
+    // Automatically lock/unlock body scroll whenever any modal is open
+    const syncBodyModalLock = () => {
+      const anyOpen = Boolean(document.querySelector(".modal-backdrop:not(.hidden)"));
+      document.body.classList.toggle("modal-open", anyOpen);
+    };
+    const modalObserver = new MutationObserver(syncBodyModalLock);
+    document.querySelectorAll(".modal-backdrop").forEach((m) => {
+      modalObserver.observe(m, { attributes: true, attributeFilter: ["class"] });
+    });
+    syncBodyModalLock();
 
     // Student sidebar & actions
     document.querySelectorAll("[data-stu-nav]").forEach((btn) => {

@@ -931,6 +931,33 @@
     $("staffProfileBtn").addEventListener("click", openProfileModal);
     $("spCloseBtn").addEventListener("click", () => $("staffProfileModal").classList.add("hidden"));
 
+    // Backdrop click & Escape key close staff modals; auto-lock body scroll
+    ["staffDetailModal", "staffActionModal", "staffProfileModal"].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener("click", (e) => {
+          if (e.target === el) el.classList.add("hidden");
+        });
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      $("staffNotifDropdown").classList.add("hidden");
+      ["staffActionModal", "staffDetailModal", "staffProfileModal"].forEach((id) => {
+        const el = $(id);
+        if (el && !el.classList.contains("hidden")) el.classList.add("hidden");
+      });
+    });
+    const syncStaffModalLock = () => {
+      const anyOpen = Boolean(document.querySelector(".modal-backdrop:not(.hidden)"));
+      document.body.classList.toggle("modal-open", anyOpen);
+    };
+    const staffModalObserver = new MutationObserver(syncStaffModalLock);
+    document.querySelectorAll(".modal-backdrop").forEach((m) => {
+      staffModalObserver.observe(m, { attributes: true, attributeFilter: ["class"] });
+    });
+    syncStaffModalLock();
+
     $("staffActionForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = $("saSubmitBtn");
