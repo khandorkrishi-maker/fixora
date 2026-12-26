@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIXORA — Staff Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/css/fixora-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/staff.css" />
+  <link rel="stylesheet" href="/css/motion.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="fixora-mark" viewBox="0 0 40 40" fill="none">
+      <rect x="2" y="2" width="36" height="36" rx="8" fill="#168BCB" stroke="#105F8F" stroke-opacity="0.35" stroke-width="1.5" />
+      <rect x="11.5" y="10" width="5" height="20" rx="1.2" fill="#FFFFFF" />
+      <rect x="11.5" y="10" width="17" height="4.8" rx="1.2" fill="#DDF2FF" />
+      <rect x="11.5" y="17.8" width="12.5" height="4.4" rx="1.2" fill="#FFFFFF" />
+    </symbol>
+  </svg>
+
+  <!-- =========================================================
+       STAFF AUTHENTICATION (/staff/login & /staff/register)
+       ========================================================= -->
+  <main id="staffAuthView" class="auth-view">
+    <div class="auth-shell">
+      <div class="auth-brand-center">
+        <div class="brand-mark brand-mark-lg" aria-hidden="true">
+          <svg class="fixora-mark-svg" viewBox="0 0 40 40">
+            <use href="#fixora-mark" />
+          </svg>
+        </div>
+        <h1 class="brand-wordmark">FIXORA</h1>
+        <p class="brand-descriptor">MAINTENANCE STAFF PORTAL</p>
+      </div>
+
+      <section class="auth-card">
+        <div class="auth-mode-toggle" role="tablist" aria-label="Staff Authentication Mode">
+          <button id="staffTabLogin" class="mode-btn active" type="button">Sign In</button>
+          <button id="staffTabRegister" class="mode-btn" type="button">Register</button>
+        </div>
+
+        <!-- Staff Login Form -->
+        <form id="staffLoginForm" class="auth-form">
+          <h2>Staff Sign In</h2>
+          <p class="form-hint">Sign in using your Staff ID (e.g. FIX-STAFF-0001) or registered email.</p>
+
+          <div class="form-group">
+            <label for="staffLoginIdentifier">Staff ID or Email</label>
+            <input id="staffLoginIdentifier" type="text" placeholder="FIX-STAFF-0001 or staff@college.edu" required />
+          </div>
+
+          <div class="form-group">
+            <label for="staffLoginPassword">Password</label>
+            <div class="password-wrap">
+              <input id="staffLoginPassword" type="password" placeholder="Enter password" required />
+              <button class="pw-toggle-btn" type="button" data-toggle-pw="staffLoginPassword">Show</button>
+            </div>
+          </div>
+
+          <button id="staffLoginSubmitBtn" class="btn btn-primary btn-full" type="submit">Sign In to Staff Portal</button>
+        </form>
+
+        <!-- Staff Registration Form -->
+        <form id="staffRegisterForm" class="auth-form hidden">
+          <h2>Staff Registration</h2>
+          <p class="form-hint">Create your maintenance staff account. An administrator will approve your access.</p>
+
+          <div id="staffRegSuccessBox" class="info-banner hidden"></div>
+
+          <div class="form-group">
+            <label for="staffRegName">Full Name</label>
+            <input id="staffRegName" type="text" placeholder="e.g. Rahul Sharma" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="staffRegMobile">Mobile Number</label>
+              <input id="staffRegMobile" type="text" placeholder="e.g. 9876543210" required />
+            </div>
+            <div class="form-group">
+              <label for="staffRegTeam">Maintenance Team</label>
+              <select id="staffRegTeam" required>
+                <option value="Electrical Team">Electrical Team</option>
+                <option value="Plumbing Staff">Plumbing Staff</option>
+                <option value="IT &amp; Network Support">IT &amp; Network Support</option>
+                <option value="Housekeeping Team">Housekeeping Team</option>
+                <option value="Carpentry &amp; Furniture">Carpentry &amp; Furniture</option>
+                <option value="General Maintenance">General Maintenance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="staffRegEmail">Email Address</label>
+            <input id="staffRegEmail" type="email" placeholder="e.g. rahul@college.edu" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="staffRegPassword">Password</label>
+              <div class="password-wrap">
+                <input id="staffRegPassword" type="password" minlength="6" placeholder="Min 6 characters" required />
+                <button class="pw-toggle-btn" type="button" data-toggle-pw="staffRegPassword">Show</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="staffRegConfirm">Confirm Password</label>
+              <div class="password-wrap">
+                <input id="staffRegConfirm" type="password" minlength="6" placeholder="Re-enter password" required />
+                <button class="pw-toggle-btn" type="button" data-toggle-pw="staffRegConfirm">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="staffRegPhoto">Profile Photo (Optional)</label>
+            <input id="staffRegPhoto" type="file" accept="image/png,image/jpeg,image/webp" />
+          </div>
+
+          <button id="staffRegSubmitBtn" class="btn btn-primary btn-full" type="submit">Submit Registration</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       AUTHENTICATED STAFF PORTAL (/staff — ONLY TWO MAIN TABS)
+       ========================================================= -->
+  <div id="staffAppShell" class="hidden">
+    <header class="app-header staff-header">
+      <div class="container header-inner staff-header-inner">
+        <div class="header-left">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg class="fixora-mark-svg" viewBox="0 0 40 40">
+                <use href="#fixora-mark" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">FIXORA</span>
+              <span class="brand-sub">Staff Portal</span>
+            </div>
+          </div>
+
+          <nav class="staff-main-tabs" aria-label="Staff Portal Navigation">
+            <button id="navGrabComplaints" class="staff-nav-tab active" type="button" data-staff-tab="grab">
+              Grab Complaints
+            </button>
+            <button id="navLeaderboard" class="staff-nav-tab" type="button" data-staff-tab="leaderboard">
+              Leaderboard
+            </button>
+          </nav>
+        </div>
+
+        <div class="header-user">
+          <div id="staffNotifWrap" class="notif-bell-wrap">
+            <button id="staffNotifBtn" class="notif-bell-btn" type="button" aria-label="Notifications" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19" height="19" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span id="staffNotifBadge" class="notif-badge hidden">0</span>
+            </button>
+            <div id="staffNotifDropdown" class="notif-dropdown hidden" role="dialog" aria-label="Staff Notifications">
+              <div class="notif-dd-head">
+                <div class="notif-dd-title-wrap">
+                  <strong>Notifications</strong>
+                  <span id="staffNotifDdCount" class="notif-dd-count hidden">0 unread</span>
+                </div>
+                <button id="staffNotifMarkAllBtn" class="link-btn" type="button">Mark all as read</button>
+              </div>
+              <div id="staffNotifDdList" class="notif-dd-list"></div>
+              <div id="staffNotifDdEmpty" class="notif-dd-empty hidden">You're all caught up!</div>
+            </div>
+          </div>
+
+          <button id="staffProfileBtn" class="staff-profile-chip" type="button" title="Staff Profile">
+            <span id="staffHeaderAvatar" class="staff-avatar">ST</span>
+            <span class="staff-chip-text">
+              <strong id="staffHeaderName">Staff Name</strong>
+              <small id="staffHeaderCode">FIX-STAFF-0001</small>
+            </span>
+          </button>
+
+          <button id="staffLogoutBtn" class="btn btn-outline btn-sm" type="button">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-view staff-workspace">
+      <div class="container">
+        <!-- TAB 1: GRAB COMPLAINTS -->
+        <section id="staffTabGrab">
+          <div class="page-head">
+            <div>
+              <h1>Available Complaints</h1>
+              <p class="page-sub">Find and take responsibility for campus maintenance requests.</p>
+            </div>
+            <div class="head-actions">
+              <button id="staffRefreshBtn" class="btn btn-outline btn-sm" type="button">Refresh Queue</button>
+            </div>
+          </div>
+
+          <section class="stats-grid staff-kpi-grid" style="margin-bottom: 20px;">
+            <article class="stat-card stat-progress">
+              <span class="stat-label">Available Complaints</span>
+              <strong id="cntAvailableCard" class="stat-value">0</strong>
+            </article>
+            <article class="stat-card stat-pending">
+              <span class="stat-label">My Active Complaints</span>
+              <strong id="cntActiveCard" class="stat-value">0</strong>
+            </article>
+            <article class="stat-card stat-resolved">
+              <span class="stat-label">My Resolved Complaints</span>
+              <strong id="cntResolvedCard" class="stat-value">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">My Total Points</span>
+              <strong id="cntTotalPointsCard" class="stat-value">0</strong>
+            </article>
+          </section>
+
+          <div class="staff-sub-pills" role="tablist" aria-label="Complaint Queue" style="margin-bottom: 14px;">
+            <button class="pill active" type="button" data-queue="available">
+              Available (<span id="cntAvailable">0</span>)
+            </button>
+            <button class="pill" type="button" data-queue="active">
+              My Active (<span id="cntActive">0</span>)
+            </button>
+            <button class="pill" type="button" data-queue="resolved">
+              My Resolved (<span id="cntResolved">0</span>)
+            </button>
+          </div>
+
+          <div class="card" style="margin-bottom: 20px; padding: 14px 18px;">
+            <div class="staff-filter-bar-4">
+              <input id="staffCmpSearch" class="search-input" type="search" placeholder="Search complaint title, ID, or location..." />
+              <select id="staffCmpCategory" aria-label="Filter by Category">
+                <option value="All">All Categories</option>
+                <option value="Electrical (Fans / Lights)">Electrical (Fans / Lights)</option>
+                <option value="Projector / Smart Board">Projector / Smart Board</option>
+                <option value="Cleanliness &amp; Washrooms">Cleanliness &amp; Washrooms</option>
+                <option value="Water Leakage / Plumbing">Water Leakage / Plumbing</option>
+                <option value="Furniture (Desks / Benches)">Furniture (Desks / Benches)</option>
+                <option value="Wi-Fi / Network">Wi-Fi / Network</option>
+                <option value="Drinking Water">Drinking Water</option>
+                <option value="Other Maintenance">Other Maintenance</option>
+              </select>
+              <select id="staffCmpPriority" aria-label="Filter by Priority">
+                <option value="All">All Priorities</option>
+                <option value="High">High (+15 pts)</option>
+                <option value="Medium">Medium (+10 pts)</option>
+                <option value="Low">Low (+5 pts)</option>
+              </select>
+              <select id="staffCmpSort" aria-label="Sort complaints">
+                <option value="priority">Sort: Priority</option>
+                <option value="newest">Sort: Newest</option>
+                <option value="oldest">Sort: Oldest</option>
+              </select>
+              <button id="staffClearFiltersBtn" class="btn btn-outline btn-sm" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div id="staffCmpLoading" class="staff-cmp-grid hidden" aria-live="polite">
+            <div class="staff-cmp-card skeleton-cmp-card"></div>
+            <div class="staff-cmp-card skeleton-cmp-card"></div>
+          </div>
+
+          <div id="staffCmpError" class="card staff-lb-error hidden" role="alert">
+            <p id="staffCmpErrorMsg" style="margin:0 0 12px; color: var(--danger-text); font-weight: 600;">
+              Unable to load complaints.
+            </p>
+            <button id="staffCmpRetryBtn" class="btn btn-primary btn-sm" type="button">Retry</button>
+          </div>
+
+          <div id="staffCmpGrid" class="staff-cmp-grid"></div>
+          <div id="staffCmpEmpty" class="empty-state hidden">No available complaints right now.</div>
+
+          <div id="staffCmpPagination" class="pagination-bar hidden">
+            <button id="staffPrevPageBtn" class="btn btn-outline btn-sm" type="button">Previous</button>
+            <span id="staffPageInfo" class="page-info">Page 1 of 1</span>
+            <button id="staffNextPageBtn" class="btn btn-outline btn-sm" type="button">Next</button>
+          </div>
+        </section>
+
+        <!-- TAB 2: PREMIUM LEADERBOARD -->
+        <section id="staffTabLeaderboard" class="hidden">
+          <div class="page-head staff-lb-head">
+            <div>
+              <h1>Campus Heroes</h1>
+              <p class="page-sub">
+                Recognising the people keeping our campus running.
+                <span id="staffLbPeriodBadge" class="lb-period-tag">This Month</span>
+              </p>
+            </div>
+            <div class="filter-pills staff-lb-pills" id="staffLbPeriods">
+              <button class="pill active" type="button" data-lb-period="this_month">This Month</button>
+              <button class="pill" type="button" data-lb-period="all">All Time</button>
+              <button class="pill" type="button" data-lb-period="prev_month">Previous Month</button>
+            </div>
+          </div>
+
+          <!-- Loading Skeleton -->
+          <div id="staffLbLoading" class="staff-lb-loading hidden" aria-live="polite">
+            <div class="staff-podium-stage">
+              <div class="podium-slot skeleton-card"></div>
+              <div class="podium-slot rank-1 skeleton-card"></div>
+              <div class="podium-slot skeleton-card"></div>
+            </div>
+          </div>
+
+          <!-- Error + Retry State -->
+          <div id="staffLbError" class="card staff-lb-error hidden" role="alert">
+            <p id="staffLbErrorMsg" style="margin:0 0 12px; color: var(--danger-text); font-weight: 600;">
+              Unable to load leaderboard data.
+            </p>
+            <button id="staffLbRetryBtn" class="btn btn-primary btn-sm" type="button">Retry</button>
+          </div>
+
+          <!-- Top 3 Animated Podium -->
+          <section id="staffPodiumWrap" class="staff-podium-stage"></section>
+
+          <!-- Current Logged-In Staff Rank Banner -->
+          <section id="staffMyRankBanner" class="card staff-my-rank-card hidden"></section>
+
+          <!-- Ranked List Below Podium -->
+          <section id="staffLbListCard" class="card table-card" style="margin-top: 20px;">
+            <div class="analytics-head" style="margin-bottom: 12px;">
+              <h2>Rankings Directory</h2>
+              <span class="analytics-note">Tie-breaker: Resolved Count, then Earliest Achievement</span>
+            </div>
+            <div class="table-wrap">
+              <table class="complaints-table staff-lb-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Staff Member</th>
+                    <th>Maintenance Team</th>
+                    <th class="th-num">Resolved</th>
+                    <th class="th-num">Total Points</th>
+                  </tr>
+                </thead>
+                <tbody id="staffLbBody"></tbody>
+              </table>
+            </div>
+            <div id="staffLbEmpty" class="empty-state hidden">No eligible maintenance staff on the leaderboard yet.</div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Complaint Detail Modal -->
+  <div id="staffDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="sdComplaintId" class="complaint-id">#0</span>
+          <h2 id="sdTitle">Complaint Title</h2>
+        </div>
+        <button id="sdCloseBtn" class="icon-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-grid">
+          <div><span class="meta-label">Category</span><strong id="sdCategory">-</strong></div>
+          <div><span class="meta-label">Priority</span><strong id="sdPriority">-</strong></div>
+          <div><span class="meta-label">Location</span><strong id="sdLocation">-</strong></div>
+          <div><span class="meta-label">Status</span><strong id="sdStatus">-</strong></div>
+          <div><span class="meta-label">Expected Points</span><strong id="sdPoints">-</strong></div>
+          <div><span class="meta-label">Reported On</span><strong id="sdCreated">-</strong></div>
+        </div>
+        <div class="modal-section">
+          <h3>Description</h3>
+          <p id="sdDesc" class="modal-desc"></p>
+        </div>
+        <div id="sdPhotoWrap" class="modal-section hidden">
+          <h3>Reported Photo</h3>
+          <img id="sdPhoto" class="modal-photo" loading="lazy" alt="Complaint photo" />
+        </div>
+        <div class="modal-section">
+          <h3>Status History</h3>
+          <div id="sdHistory" class="history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress / Resolution Modal -->
+  <div id="staffActionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-head">
+        <div>
+          <span id="saComplaintId" class="complaint-id">#0</span>
+          <h2 id="saTitle">Resolve Complaint</h2>
+        </div>
+        <button id="saCloseBtn" class="icon-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="staffActionForm" class="modal-body">
+        <div class="form-group">
+          <label for="saRemarkInput" id="saRemarkLabel">Resolution Remarks *</label>
+          <textarea id="saRemarkInput" rows="3" minlength="3" maxlength="1000" placeholder="Describe the repair or work completed..." required></textarea>
+        </div>
+        <div id="saPhotoGroup" class="form-group">
+          <label for="saPhotoInput">Resolution Evidence Photo (Optional)</label>
+          <input id="saPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" />
+        </div>
+        <div class="form-actions">
+          <button id="saCancelBtn" class="btn btn-outline" type="button">Cancel</button>
+          <button id="saSubmitBtn" class="btn btn-primary" type="submit">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Staff Profile & Password Modal -->
+  <div id="staffProfileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-head">
+        <div>
+          <span id="spStaffCodeBadge" class="complaint-id">FIX-STAFF-0001</span>
+          <h2>My Staff Profile</h2>
+        </div>
+        <button id="spCloseBtn" class="icon-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-grid">
+          <div><span class="meta-label">Team</span><strong id="spTeam">-</strong></div>
+          <div><span class="meta-label">Status</span><strong id="spStatus">Approved &amp; Active</strong></div>
+          <div><span class="meta-label">Total Points</span><strong id="spModalPoints">0</strong></div>
+          <div><span class="meta-label">This Month / Resolved</span><strong id="spModalMonth">0 pts / 0</strong></div>
+        </div>
+        <form id="staffProfileForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="spEditName">Full Name</label>
+              <input id="spEditName" type="text" required minlength="2" />
+            </div>
+            <div class="form-group">
+              <label for="spEditMobile">Mobile Number</label>
+              <input id="spEditMobile" type="text" required />
+            </div>
+          </div>
+          <button id="spSaveProfileBtn" class="btn btn-primary btn-sm" type="submit">Save Profile</button>
+        </form>
+        <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
+        <form id="staffPwForm">
+          <h3 style="margin:0 0 10px;font-size:0.95rem;">Change Password</h3>
+          <div class="form-group">
+            <label for="spCurPw">Current Password</label>
+            <input id="spCurPw" type="password" required />
+          </div>
+          <div class="form-group">
+            <label for="spNewPw">New Password</label>
+            <input id="spNewPw" type="password" minlength="6" required />
+          </div>
+          <button id="spSavePwBtn" class="btn btn-outline btn-sm" type="submit">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="staffToastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script defer src="/js/staff.js"></script>
+  <script type="module" src="/js/motion/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIXORA — Campus Facilities Management</title>
+  <link rel="icon" type="image/svg+xml" href="css/fixora-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/motion.css" />
+</head>
+<body>
+  <!-- Reusable FIXORA Geometric F Monogram Symbol -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="fixora-mark" viewBox="0 0 40 40" fill="none">
+      <rect x="2" y="2" width="36" height="36" rx="8" fill="#168BCB" stroke="#105F8F" stroke-opacity="0.35" stroke-width="1.5" />
+      <rect x="11.5" y="10" width="5" height="20" rx="1.2" fill="#FFFFFF" />
+      <rect x="11.5" y="10" width="17" height="4.8" rx="1.2" fill="#DDF2FF" />
+      <rect x="11.5" y="17.8" width="12.5" height="4.4" rx="1.2" fill="#FFFFFF" />
+    </symbol>
+  </svg>
+
+  <!-- =========================================================
+       TOP NAVIGATION BAR (Shown after Student or Admin logs in)
+       ========================================================= -->
+  <header id="appHeader" class="app-header hidden">
+    <div class="container header-inner">
+      <div class="header-left">
+        <button id="admMobileMenuBtn" class="icon-menu-btn hidden" type="button" aria-label="Open navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <div id="headerBrand" class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg class="fixora-mark-svg" viewBox="0 0 40 40">
+              <use href="#fixora-mark" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FIXORA</span>
+            <span class="brand-sub">Campus Facilities Management</span>
+          </div>
+        </div>
+        <span id="admHeaderSectionTitle" class="header-section-title hidden">Dashboard</span>
+      </div>
+
+      <div class="header-user">
+        <div id="notifBellWrap" class="notif-bell-wrap">
+          <button
+            id="notifBellBtn"
+            class="notif-bell-btn"
+            type="button"
+            aria-label="Notifications"
+            aria-expanded="false"
+            aria-controls="notifDropdown"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19" height="19" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span id="notifUnreadBadge" class="notif-badge hidden">0</span>
+          </button>
+
+          <div id="notifDropdown" class="notif-dropdown hidden" role="dialog" aria-label="Notifications">
+            <div class="notif-dd-head">
+              <div class="notif-dd-title-wrap">
+                <strong>Notifications</strong>
+                <span id="notifDdUnreadPill" class="notif-dd-count hidden">0 unread</span>
+              </div>
+              <button id="notifDdMarkAllBtn" class="link-btn" type="button">Mark all as read</button>
+            </div>
+            <div id="notifDdList" class="notif-dd-list"></div>
+            <div id="notifDdEmpty" class="notif-dd-empty hidden">You're all caught up!</div>
+            <div class="notif-dd-foot">
+              <button id="notifViewAllBtn" class="btn btn-soft btn-sm btn-full" type="button">
+                View All Notifications
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="user-info">
+          <span id="headerUserName" class="user-name">User Name</span>
+          <span id="headerUserMeta" class="user-meta">BCA - Sem 6</span>
+        </div>
+        <span id="headerRoleBadge" class="role-badge">Student</span>
+        <button id="logoutBtn" class="btn btn-outline btn-sm" type="button">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       1. AUTHENTICATION VIEW (Minimal Centered Login)
+       ========================================================= -->
+  <main id="authView" class="auth-view">
+    <div class="auth-shell">
+      <!-- Centered FIXORA Brand Header -->
+      <div class="auth-brand-center">
+        <div class="brand-mark brand-mark-lg" aria-hidden="true">
+          <svg class="fixora-mark-svg" viewBox="0 0 40 40">
+            <use href="#fixora-mark" />
+          </svg>
+        </div>
+        <h1 class="brand-wordmark">FIXORA</h1>
+        <p class="brand-descriptor">CAMPUS FACILITIES MANAGEMENT</p>
+      </div>
+
+      <!-- Centered Login & Registration Card -->
+      <section class="auth-card">
+        <div id="authQrBanner" class="info-banner hidden" style="margin-bottom: 16px;"></div>
+
+        <!-- Student Auth Modes (Sign In vs Create Account) -->
+        <div id="studentModeToggle" class="auth-mode-toggle" role="tablist" aria-label="Student Authentication Mode">
+          <button id="btnShowLogin" class="mode-btn active" type="button">Sign In</button>
+          <button id="btnShowRegister" class="mode-btn" type="button">Create Account</button>
+        </div>
+
+        <!-- Login Form (Used by both Student & Admin) -->
+        <form id="loginForm" class="auth-form">
+          <h2 id="loginHeading">Welcome Back</h2>
+          <p id="loginSubtext" class="form-hint">Sign in to your FIXORA student account to submit and track campus complaints.</p>
+
+          <div class="form-group">
+            <label for="loginEmail">Email Address</label>
+            <input id="loginEmail" type="email" placeholder="e.g. aarav@college.edu" required />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="password-wrap">
+              <input id="loginPassword" type="password" placeholder="Enter password" required />
+              <button class="pw-toggle-btn" type="button" data-toggle-pw="loginPassword" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <div class="auth-aux-row">
+            <button id="btnForgotPassword" class="link-btn" type="button">Forgot Password?</button>
+          </div>
+
+          <button id="loginSubmitBtn" class="btn btn-primary btn-full" type="submit">Sign In to FIXORA</button>
+        </form>
+
+        <!-- Forgot Password Form -->
+        <form id="forgotPasswordForm" class="auth-form hidden">
+          <h2>Reset Password</h2>
+          <p class="form-hint">Enter your registered email address to request a password reset token.</p>
+
+          <div class="form-group">
+            <label for="forgotEmail">Email Address</label>
+            <input id="forgotEmail" type="email" placeholder="e.g. aarav@college.edu" required />
+          </div>
+
+          <div id="devResetTokenBox" class="info-banner hidden"></div>
+
+          <button id="forgotSubmitBtn" class="btn btn-primary btn-full" type="submit">Request Reset Token</button>
+          <div class="auth-aux-row" style="margin-top: 12px;">
+            <button id="btnHaveResetToken" class="link-btn" type="button">Already have a reset token?</button>
+            <button id="btnBackToLoginFromForgot" class="link-btn" type="button">Back to Sign In</button>
+          </div>
+        </form>
+
+        <!-- Reset Password Form -->
+        <form id="resetPasswordForm" class="auth-form hidden">
+          <h2>Set New Password</h2>
+          <p class="form-hint">Paste your reset token and choose a new password.</p>
+
+          <div class="form-group">
+            <label for="resetTokenInput">Reset Token</label>
+            <input id="resetTokenInput" type="text" placeholder="Paste reset token" required />
+          </div>
+
+          <div class="form-group">
+            <label for="resetNewPassword">New Password</label>
+            <div class="password-wrap">
+              <input id="resetNewPassword" type="password" minlength="6" placeholder="Minimum 6 characters (8 for Admin)" required />
+              <button class="pw-toggle-btn" type="button" data-toggle-pw="resetNewPassword" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <button id="resetSubmitBtn" class="btn btn-primary btn-full" type="submit">Update Password</button>
+          <div class="auth-aux-row" style="margin-top: 12px;">
+            <button id="btnBackToLoginFromReset" class="link-btn" type="button">Back to Sign In</button>
+          </div>
+        </form>
+
+        <!-- Student Registration Form -->
+        <form id="registerForm" class="auth-form hidden">
+          <h2>Create Account</h2>
+          <p class="form-hint">Register your student details to report and track campus maintenance issues.</p>
+
+          <div class="form-group">
+            <label for="regName">Full Name</label>
+            <input id="regName" type="text" placeholder="e.g. Riya Patel" required />
+          </div>
+
+          <div class="form-group">
+            <label for="regEmail">College Email Address</label>
+            <input id="regEmail" type="email" placeholder="e.g. riya@college.edu" required />
+          </div>
+
+          <div class="form-group">
+            <label for="regRollNo">Student ID / Enrollment Number (11 Digits)</label>
+            <input
+              id="regRollNo"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{11}"
+              minlength="11"
+              maxlength="11"
+              title="Enrollment Number must be exactly 11 digits (e.g. 24010824055)"
+              placeholder="e.g. 24010824055"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regCourse">Course / Department</label>
+              <input id="regCourse" type="text" placeholder="e.g. BCA" required />
+            </div>
+            <div class="form-group">
+              <label for="regSemester">Semester</label>
+              <input id="regSemester" type="text" placeholder="e.g. Sem 6" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regPassword">Password</label>
+              <div class="password-wrap">
+                <input id="regPassword" type="password" minlength="6" placeholder="Min 6 characters" required />
+                <button class="pw-toggle-btn" type="button" data-toggle-pw="regPassword" aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="regConfirmPassword">Confirm Password</label>
+              <div class="password-wrap">
+                <input id="regConfirmPassword" type="password" minlength="6" placeholder="Re-enter password" required />
+                <button class="pw-toggle-btn" type="button" data-toggle-pw="regConfirmPassword" aria-label="Show password">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="registerSubmitBtn" class="btn btn-primary btn-full" type="submit">Create Account</button>
+
+          <p class="auth-switch-foot">
+            Already registered?
+            <button id="btnBackToLoginFromRegister" class="link-btn" type="button">Sign in</button>
+          </p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       1B. INVALID / DISABLED QR VIEW
+       ========================================================= -->
+  <main id="qrInvalidView" class="auth-view hidden">
+    <div class="auth-shell">
+      <div class="auth-brand-center">
+        <div class="brand-mark brand-mark-lg" aria-hidden="true">
+          <svg class="fixora-mark-svg" viewBox="0 0 40 40">
+            <use href="#fixora-mark" />
+          </svg>
+        </div>
+        <h1 class="brand-wordmark">FIXORA</h1>
+        <p class="brand-descriptor">CAMPUS FACILITIES MANAGEMENT</p>
+      </div>
+
+      <section class="auth-card" style="text-align: center;">
+        <h2 style="margin: 0 0 8px; color: var(--text);">Location QR Not Active</h2>
+        <p id="qrInvalidMessage" class="form-hint" style="margin-bottom: 20px;">
+          This location QR code is invalid or no longer active. Please contact college administration.
+        </p>
+        <button id="qrInvalidBackBtn" class="btn btn-primary btn-full" type="button">
+          Go to FIXORA Sign In
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       2. STUDENT PANEL VIEW (ERP SIDEBAR + WORKSPACE)
+       ========================================================= -->
+  <aside id="studentSidebar" class="erp-sidebar hidden" aria-label="Student Navigation">
+    <div class="sidebar-top">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="fixora-mark-svg" viewBox="0 0 40 40">
+            <use href="#fixora-mark" />
+          </svg>
+        </div>
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">FIXORA</span>
+          <span class="sidebar-brand-desc">CAMPUS FACILITIES MANAGEMENT</span>
+        </div>
+      </div>
+      <button
+        id="stuSidebarCollapseBtn"
+        class="sidebar-collapse-btn"
+        type="button"
+        aria-label="Collapse sidebar"
+        title="Collapse sidebar"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-group">
+        <span class="sidebar-group-label">MY WORKSPACE</span>
+        <button class="sidebar-item active" type="button" data-stu-nav="dashboard" data-tooltip="Dashboard">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1" />
+            <rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" />
+            <rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+          <span class="sidebar-label">Dashboard</span>
+        </button>
+        <button class="sidebar-item" type="button" data-stu-nav="complaints" data-tooltip="My Complaints">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="M12 11h4" />
+            <path d="M12 16h4" />
+            <path d="M8 11h.01" />
+            <path d="M8 16h.01" />
+          </svg>
+          <span class="sidebar-label">My Complaints</span>
+          <span id="stuNavComplaintsCount" class="sidebar-count">0</span>
+        </button>
+        <button class="sidebar-item" type="button" data-stu-nav="submit" data-tooltip="Submit Complaint">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="16" />
+            <line x1="8" y1="12" x2="16" y2="12" />
+          </svg>
+          <span class="sidebar-label">Submit Complaint</span>
+        </button>
+        <button class="sidebar-item" type="button" data-stu-nav="heroes" data-tooltip="Campus Heroes">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+          <span class="sidebar-label">Campus Heroes</span>
+        </button>
+      </div>
+
+      <div class="sidebar-group">
+        <span class="sidebar-group-label">MY ACCOUNT</span>
+        <button class="sidebar-item" type="button" data-stu-nav="profile" data-tooltip="My Profile">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span class="sidebar-label">My Profile</span>
+        </button>
+        <button class="sidebar-item" type="button" data-stu-nav="settings" data-tooltip="Account Settings">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span class="sidebar-label">Account Settings</span>
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  <main id="studentView" class="dashboard-view admin-erp-main hidden">
+    <div class="container">
+      <!-- Page Header -->
+      <div class="page-head">
+        <div>
+          <h1 id="studentWelcome">Welcome back!</h1>
+          <p id="stuPageSub" class="page-sub">Report campus facility issues and track maintenance progress in real time.</p>
+        </div>
+        <div class="head-actions">
+          <button id="stuQuickViewAllBtn" class="btn btn-outline" type="button">View All Complaints</button>
+          <button id="openNewComplaintTabBtn" class="btn btn-primary" type="button">+ Submit Complaint</button>
+        </div>
+      </div>
+
+      <!-- Student Section 1: Dashboard -->
+      <section id="stuDashboardSection">
+        <div class="card stu-profile-strip">
+          <div>
+            <span class="meta-label">Student Account</span>
+            <strong id="stuStripName">-</strong>
+          </div>
+          <div>
+            <span class="meta-label">Enrollment No.</span>
+            <strong id="stuStripRoll">-</strong>
+          </div>
+          <div>
+            <span class="meta-label">Course &amp; Semester</span>
+            <strong id="stuStripCourse">-</strong>
+          </div>
+          <div>
+            <span class="meta-label">College Email</span>
+            <strong id="stuStripEmail">-</strong>
+          </div>
+        </div>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">Total Complaints</span>
+            <strong id="stuStatTotal" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-pending">
+            <span class="stat-label">Pending Complaints</span>
+            <strong id="stuStatPending" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-progress">
+            <span class="stat-label">In Progress</span>
+            <strong id="stuStatProgress" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-resolved">
+            <span class="stat-label">Resolved Complaints</span>
+            <strong id="stuStatResolved" class="stat-value">0</strong>
+          </article>
+        </section>
+
+        <div class="stu-dash-grid">
+          <section class="card table-card">
+            <div class="analytics-head" style="margin-bottom: 16px;">
+              <div>
+                <h2 style="margin:0; font-size:1.05rem;">Recent Complaints</h2>
+                <span class="analytics-note">Your latest submitted campus requests</span>
+              </div>
+              <button id="stuDashViewAllBtn" class="btn btn-soft btn-sm" type="button">View All</button>
+            </div>
+            <div id="stuRecentList" class="stu-recent-list"></div>
+          </section>
+
+          <section class="card table-card">
+            <div class="analytics-head" style="margin-bottom: 16px;">
+              <div>
+                <h2 style="margin:0; font-size:1.05rem;">Latest Status Updates</h2>
+                <span class="analytics-note">Recent maintenance remarks &amp; team assignments</span>
+              </div>
+            </div>
+            <div id="stuUpdatesList" class="stu-updates-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Student Section 2: My Complaints -->
+      <section id="stuComplaintsSection" class="panel-section hidden">
+        <div class="card table-card" style="margin-bottom: 20px;">
+          <div class="toolbar stu-toolbar" style="margin-bottom: 0;">
+            <input
+              id="stuSearchInput"
+              class="search-input"
+              type="search"
+              placeholder="Search by Complaint ID or title..."
+            />
+            <select id="stuFilterStatus" aria-label="Filter by Status">
+              <option value="All">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <select id="stuFilterCategory" aria-label="Filter by Category">
+              <option value="All">All Categories</option>
+            </select>
+            <select id="stuFilterPriority" aria-label="Filter by Priority">
+              <option value="All">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="stuSortOrder" aria-label="Sort complaints">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="stuComplaintsState" class="empty-state hidden"></div>
+        <div id="stuComplaintsList" class="complaints-grid"></div>
+        <div id="stuPaginationWrap" class="pagination-bar hidden">
+          <button id="stuPrevPageBtn" class="btn btn-outline btn-sm" type="button">Previous</button>
+          <span id="stuPageInfo" class="page-info">Page 1 of 1</span>
+          <button id="stuNextPageBtn" class="btn btn-outline btn-sm" type="button">Next</button>
+        </div>
+      </section>
+
+      <!-- Student Section 3: Submit New Complaint Form -->
+      <section id="stuSubmitSection" class="panel-section hidden">
+        <form id="complaintForm" class="card form-card">
+          <div class="card-head">
+            <h2>Register a Maintenance Complaint</h2>
+            <p>Provide clear location details so the maintenance team can resolve it faster.</p>
+          </div>
+
+          <div id="qrLocationBanner" class="info-banner hidden" style="margin-bottom: 16px;"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cmpCategory">Issue Category *</label>
+              <select id="cmpCategory" required></select>
+            </div>
+            <div class="form-group">
+              <label for="cmpPriority">Priority Level *</label>
+              <select id="cmpPriority" required>
+                <option value="Low">Low — Minor inconvenience</option>
+                <option value="Medium" selected>Medium — Needs attention soon</option>
+                <option value="High">High — Urgent / Safety issue</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cmpLocation">Exact Location (Block / Floor / Room No.) *</label>
+            <input
+              id="cmpLocation"
+              type="text"
+              minlength="3"
+              maxlength="200"
+              placeholder="e.g. Academic Block B - 2nd Floor - Room 208"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="cmpTitle">Short Complaint Title *</label>
+            <input
+              id="cmpTitle"
+              type="text"
+              minlength="5"
+              maxlength="120"
+              placeholder="e.g. Two tube lights flickering in Room 208"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="cmpDescription">Detailed Description *</label>
+            <textarea
+              id="cmpDescription"
+              rows="4"
+              minlength="10"
+              maxlength="2000"
+              placeholder="Describe the problem clearly (since when it has been occurring, how many items are affected, etc.)"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="cmpPhoto">Attach Photo (Optional, JPEG/PNG/WebP)</label>
+            <div class="upload-row">
+              <input id="cmpPhoto" type="file" accept="image/jpeg,image/png,image/webp" />
+              <button id="clearPhotoBtn" class="btn btn-outline btn-sm hidden" type="button">
+                Remove Photo
+              </button>
+            </div>
+            <div id="cmpPhotoPreviewWrap" class="photo-preview-wrap hidden">
+              <img id="cmpPhotoPreview" alt="Uploaded issue preview" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="cancelComplaintBtn" class="btn btn-outline" type="button">Cancel</button>
+            <button id="cmpSubmitBtn" class="btn btn-primary" type="submit">Submit Complaint</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Student Section 4: My Profile -->
+      <section id="stuProfileSection" class="settings-grid hidden">
+        <article class="card">
+          <div class="card-head">
+            <h2>Institutional Identity</h2>
+            <p>Verified student record. Enrollment number and role cannot be modified.</p>
+          </div>
+          <div class="modal-meta-grid">
+            <div><span class="meta-label">Enrollment Number</span><strong id="stuProfRoll">-</strong></div>
+            <div><span class="meta-label">College Email</span><strong id="stuProfEmail">-</strong></div>
+            <div><span class="meta-label">Account Role</span><strong>Student</strong></div>
+            <div><span class="meta-label">Account Created</span><strong id="stuProfCreated">-</strong></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Update Profile Information</h2>
+            <p>Keep your name, course, and current semester up to date.</p>
+          </div>
+          <form id="stuProfileForm">
+            <div class="form-group">
+              <label for="stuProfNameInput">Full Name *</label>
+              <input id="stuProfNameInput" type="text" minlength="2" maxlength="150" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="stuProfCourseInput">Course *</label>
+                <input id="stuProfCourseInput" type="text" minlength="2" maxlength="80" required />
+              </div>
+              <div class="form-group">
+                <label for="stuProfSemesterInput">Semester *</label>
+                <input id="stuProfSemesterInput" type="text" minlength="1" maxlength="40" required />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button id="stuProfSaveBtn" class="btn btn-primary" type="submit">Save Profile Changes</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <!-- Student Section 5: Account Settings -->
+      <section id="stuSettingsSection" class="panel-section hidden">
+        <article class="card form-card">
+          <div class="card-head">
+            <h2>Change Account Password</h2>
+            <p>Updating your password invalidates any other active sessions.</p>
+          </div>
+          <form id="stuSettingsPasswordForm">
+            <div class="form-group">
+              <label for="stuSetCurrentPw">Current Password</label>
+              <div class="password-wrap">
+                <input id="stuSetCurrentPw" type="password" required />
+                <button class="pw-toggle-btn" type="button" data-toggle-pw="stuSetCurrentPw" aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="stuSetNewPw">New Password (min 6 chars)</label>
+                <div class="password-wrap">
+                  <input id="stuSetNewPw" type="password" minlength="6" required />
+                  <button class="pw-toggle-btn" type="button" data-toggle-pw="stuSetNewPw" aria-label="Show password">Show</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="stuSetConfirmPw">Confirm New Password</label>
+                <div class="password-wrap">
+                  <input id="stuSetConfirmPw" type="password" minlength="6" required />
+                  <button class="pw-toggle-btn" type="button" data-toggle-pw="stuSetConfirmPw" aria-label="Show password">Show</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button id="stuSetPwSubmitBtn" class="btn btn-primary" type="submit">Update Password</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <!-- Student Section 6: Campus Heroes (Read-Only) -->
+      <section id="stuHeroesSection" class="panel-section hidden">
+        <div id="stuHeroesPodium" class="podium-grid"></div>
+
+        <div class="stu-dash-grid" style="margin-top: 20px;">
+          <section class="card table-card">
+            <div class="analytics-head" style="margin-bottom: 14px;">
+              <div>
+                <h2 style="margin:0; font-size:1.05rem;">Monthly Top Performers</h2>
+                <span class="analytics-note">Highest points earned this month</span>
+              </div>
+            </div>
+            <div id="stuHeroesMonthlyList" class="stu-recent-list"></div>
+          </section>
+
+          <section class="card table-card">
+            <div class="analytics-head" style="margin-bottom: 14px;">
+              <div>
+                <h2 style="margin:0; font-size:1.05rem;">All-Time Campus Heroes</h2>
+                <span class="analytics-note">Recognized maintenance staff across campus</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="complaints-table" style="min-width: 480px;">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Staff Member</th>
+                    <th>Team</th>
+                    <th>Resolved</th>
+                    <th>Total Points</th>
+                  </tr>
+                </thead>
+                <tbody id="stuHeroesTableBody"></tbody>
+              </table>
+            </div>
+            <div id="stuHeroesEmpty" class="empty-state hidden">
+              No maintenance performance records available yet.
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- STUDENT SECTION: ALL NOTIFICATIONS -->
+      <section id="stuSecNotifications" class="hidden">
+        <div class="page-head">
+          <div>
+            <h1>Notifications</h1>
+            <p class="page-sub">Real-time updates on your submitted complaints, remarks, and assignments.</p>
+          </div>
+          <div class="head-actions">
+            <button id="stuNotifMarkAllBtn" class="btn btn-outline btn-sm" type="button">Mark All as Read</button>
+          </div>
+        </div>
+
+        <section class="card table-card">
+          <div class="toolbar">
+            <div class="filter-pills" id="stuNotifFilterPills">
+              <button class="pill active" type="button" data-notif-filter="all">All</button>
+              <button class="pill" type="button" data-notif-filter="unread">Unread</button>
+              <button class="pill" type="button" data-notif-filter="read">Read</button>
+            </div>
+            <select id="stuNotifTypeFilter" class="notif-type-select" aria-label="Filter notifications by type">
+              <option value="all">All Types</option>
+              <option value="complaint_submitted">Complaint Submitted</option>
+              <option value="status_updated">Status Updates</option>
+              <option value="admin_remark">Admin Remarks</option>
+              <option value="team_assigned">Team Assigned</option>
+              <option value="resolver_assigned">Resolver Assigned</option>
+            </select>
+          </div>
+
+          <div id="stuNotifList" class="notif-page-list"></div>
+          <div id="stuNotifEmpty" class="empty-state hidden">You're all caught up! No notifications to show.</div>
+
+          <div id="stuNotifPagination" class="pagination-bar hidden">
+            <button id="stuNotifPrevBtn" class="btn btn-outline btn-sm" type="button">Previous</button>
+            <span id="stuNotifPageInfo" class="page-info">Page 1 of 1</span>
+            <button id="stuNotifNextBtn" class="btn btn-outline btn-sm" type="button">Next</button>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       3. ADMIN PANEL VIEW (ERP SIDEBAR + WORKSPACE)
+       ========================================================= -->
+  <div id="admSidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+  <aside id="adminSidebar" class="erp-sidebar hidden" aria-label="Admin Navigation">
+    <div class="sidebar-top">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="fixora-mark-svg" viewBox="0 0 40 40">
+            <use href="#fixora-mark" />
+          </svg>
+        </div>
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">FIXORA</span>
+          <span class="sidebar-brand-desc">CAMPUS FACILITIES MANAGEMENT</span>
+        </div>
+      </div>
+      <button
+        id="admSidebarCollapseBtn"
+        class="sidebar-collapse-btn"
+        type="button"
+        aria-label="Collapse sidebar"
+        title="Collapse sidebar"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-group">
+        <span class="sidebar-group-label">WORKSPACE</span>
+        <button class="sidebar-item active" type="button" data-adm-nav="dashboard" data-tooltip="Dashboard">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1" />
+            <rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" />
+            <rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+          <span class="sidebar-label">Dashboard</span>
+        </button>
+        <button class="sidebar-item" type="button" data-adm-nav="complaints" data-tooltip="Complaints">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="M12 11h4" />
+            <path d="M12 16h4" />
+            <path d="M8 11h.01" />
+            <path d="M8 16h.01" />
+          </svg>
+          <span class="sidebar-label">Complaints</span>
+        </button>
+      </div>
+
+      <div class="sidebar-group">
+        <span class="sidebar-group-label">MANAGEMENT</span>
+        <button class="sidebar-item" type="button" data-adm-nav="staff" data-tooltip="Maintenance Staff">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span class="sidebar-label">Maintenance Staff</span>
+        </button>
+        <button class="sidebar-item" type="button" data-adm-nav="leaderboard" data-tooltip="Leaderboard">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+          <span class="sidebar-label">Leaderboard</span>
+        </button>
+        <button class="sidebar-item" type="button" data-adm-nav="locations" data-tooltip="QR Code Management">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <path d="M14 14h3v3h-3z" />
+            <path d="M19 14h2v2h-2z" />
+            <path d="M14 19h2v2h-2z" />
+            <path d="M18 18h3v3h-3z" />
+          </svg>
+          <span class="sidebar-label">QR Code Management</span>
+        </button>
+      </div>
+
+      <div class="sidebar-group">
+        <span class="sidebar-group-label">SYSTEM</span>
+        <button class="sidebar-item" type="button" data-adm-nav="reports" data-tooltip="Data &amp; Reports">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="M12 18v-6" />
+            <path d="m9 15 3 3 3-3" />
+          </svg>
+          <span class="sidebar-label">Data &amp; Reports</span>
+        </button>
+        <button class="sidebar-item" type="button" data-adm-nav="settings" data-tooltip="Settings">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span class="sidebar-label">Settings</span>
+        </button>
+      </div>
+      <span id="admStudentsCount" class="hidden">0</span>
+    </nav>
+  </aside>
+
+  <main id="adminView" class="dashboard-view admin-erp-main hidden">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1 id="admPageTitle">Dashboard</h1>
+          <p id="admPageSub" class="page-sub">Campus maintenance overview, category distribution, and recent requests.</p>
+        </div>
+      </div>
+
+      <!-- Admin KPI Stats (Shown on Dashboard) -->
+      <section id="admKpiSection" class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Total Complaints</span>
+          <strong id="admStatTotal" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card stat-pending">
+          <span class="stat-label">Pending Review</span>
+          <strong id="admStatPending" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card stat-progress">
+          <span class="stat-label">In Progress</span>
+          <strong id="admStatProgress" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card stat-resolved">
+          <span class="stat-label">Resolved (<span id="admResolutionRate">0%</span>)</span>
+          <strong id="admStatResolved" class="stat-value">0</strong>
+        </article>
+      </section>
+
+      <!-- Staff Performance Overview (Shown on Dashboard) -->
+      <section id="admPerfOverviewSection" class="card stu-profile-strip" style="margin-bottom: 24px;">
+        <div>
+          <span class="meta-label">Active Maintenance Staff</span>
+          <strong id="admPerfActiveStaff">0</strong>
+        </div>
+        <div>
+          <span class="meta-label">Total Points Awarded</span>
+          <strong id="admPerfTotalPoints">0</strong>
+        </div>
+        <div>
+          <span class="meta-label">Top Performer</span>
+          <strong id="admPerfTopName">-</strong>
+        </div>
+        <div>
+          <span class="meta-label">Resolved This Month</span>
+          <strong id="admPerfMonthResolved">0</strong>
+        </div>
+      </section>
+
+      <!-- Category Breakdown Chart Card (Shown on Dashboard) -->
+      <section id="admAnalyticsCard" class="card analytics-card">
+        <div class="analytics-head">
+          <h2>Complaints by Category</h2>
+          <span class="analytics-note">Live campus maintenance distribution</span>
+        </div>
+        <div id="categoryChart" class="category-chart"></div>
+      </section>
+
+      <!-- Recent Complaints Card (Shown on Dashboard) -->
+      <section id="admRecentSection" class="card table-card">
+        <div class="analytics-head" style="margin-bottom: 16px;">
+          <div>
+            <h2 style="margin:0; font-size:1.05rem;">Recent Complaints</h2>
+            <span class="analytics-note">Latest maintenance requests across campus</span>
+          </div>
+          <button id="admViewAllComplaintsBtn" class="btn btn-soft btn-sm" type="button">
+            View All Complaints
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table class="complaints-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Complaint &amp; Location</th>
+                <th>Student</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admRecentBody"></tbody>
+          </table>
+        </div>
+        <div id="admRecentEmpty" class="empty-state hidden">
+          No complaints submitted yet.
+        </div>
+      </section>
+
+      <!-- Complaints Management Section (Shown on Complaints) -->
+      <section id="admTableCard" class="card table-card hidden">
+        <div class="toolbar admin-toolbar">
+          <input
+            id="admSearchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search ID, student name, enrollment no., or location..."
+          />
+          <select id="admFilterStatus" aria-label="Filter by Status">
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          <select id="admFilterCategory" aria-label="Filter by Category">
+            <option value="All">All Categories</option>
+          </select>
+          <select id="admFilterPriority" aria-label="Filter by Priority">
+            <option value="All">All Priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <select id="admFilterLocation" aria-label="Filter by Campus Location">
+            <option value="All">All Locations</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="complaints-table complaints-table-main">
+            <thead>
+              <tr>
+                <th>Complaint ID</th>
+                <th>Complaint Details</th>
+                <th>Student</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th class="th-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admComplaintsBody"></tbody>
+          </table>
+        </div>
+        <div id="admEmptyState" class="empty-state hidden">
+          No complaints match your selected filters.
+        </div>
+      </section>
+
+      <!-- Admin Tab 2: Registered Students Directory -->
+      <section id="admStudentsSection" class="card table-card hidden">
+        <div class="toolbar">
+          <div>
+            <h2 style="margin:0; font-size:1.15rem;">Registered Students Directory</h2>
+            <p class="page-sub" style="margin-top:2px;">
+              Every student who creates an account or submits complaints appears here automatically.
+            </p>
+          </div>
+          <div class="head-actions">
+            <input
+              id="admStudentSearch"
+              class="search-input"
+              type="search"
+              placeholder="Search student name, enrollment no., email, or course..."
+            />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="complaints-table">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Enrollment No.</th>
+                <th>Course &amp; Semester</th>
+                <th>Email</th>
+                <th>Complaints Filed</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admStudentsBody"></tbody>
+          </table>
+        </div>
+        <div id="admStudentsEmpty" class="empty-state hidden">
+          No registered students match your search.
+        </div>
+      </section>
+
+      <!-- Maintenance Teams Workload (Shown on Maintenance Teams) -->
+      <section id="admTeamsSection" class="hidden">
+        <div id="admTeamsGrid" class="teams-grid"></div>
+      </section>
+
+      <!-- Maintenance Staff Management (Shown on Maintenance Staff) -->
+      <section id="admStaffSection" class="hidden">
+        <section class="stats-grid" style="margin-bottom: 20px;">
+          <article class="stat-card">
+            <span class="stat-label">Total Staff</span>
+            <strong id="admStaffTotalCount" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-resolved">
+            <span class="stat-label">Active Staff</span>
+            <strong id="admStaffActiveCount" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-pending">
+            <span class="stat-label">Inactive Staff</span>
+            <strong id="admStaffInactiveCount" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-progress">
+            <span class="stat-label">Total Teams</span>
+            <strong id="admStaffTeamsCount" class="stat-value">0</strong>
+          </article>
+        </section>
+
+        <article id="admStaffFormCard" class="card hidden" style="margin-bottom: 20px;">
+          <div class="analytics-head" style="margin-bottom: 14px;">
+            <div>
+              <h2 id="admStaffFormTitle" style="margin:0; font-size:1.08rem;">Add Maintenance Staff Member</h2>
+              <span class="analytics-note">Register technicians with a unique database ID and team assignment</span>
+            </div>
+            <button id="admStaffCancelEditBtn" class="btn btn-outline btn-sm" type="button">Cancel</button>
+          </div>
+          <form id="admStaffForm">
+            <input id="admStaffEditId" type="hidden" value="" />
+            <div class="admin-toolbar" style="margin-bottom: 12px;">
+              <input id="admStaffNameInput" type="text" placeholder="Full Name *" minlength="2" maxlength="150" required />
+              <select id="admStaffTeamInput" aria-label="Maintenance Team" required>
+                <option value="Electrical Team">Electrical Team</option>
+                <option value="Plumbing Staff">Plumbing Staff</option>
+                <option value="IT &amp; Network Support">IT &amp; Network Support</option>
+                <option value="Housekeeping Team">Housekeeping Team</option>
+                <option value="Carpentry &amp; Furniture">Carpentry &amp; Furniture</option>
+                <option value="General Maintenance">General Maintenance</option>
+              </select>
+              <input id="admStaffEmpIdInput" type="text" placeholder="Employee ID (Optional)" maxlength="60" />
+              <input id="admStaffContactInput" type="text" placeholder="Contact Details (Optional)" maxlength="200" />
+            </div>
+            <div class="form-actions" style="margin-top: 8px;">
+              <button id="admStaffSubmitBtn" class="btn btn-primary" type="submit">Add Staff Member</button>
+            </div>
+          </form>
+        </article>
+
+        <section class="card table-card">
+          <div class="toolbar staff-toolbar">
+            <input id="admStaffSearchInput" class="search-input" type="search" placeholder="Search staff name, team, or employee ID..." />
+            <select id="admStaffTeamFilter" aria-label="Filter staff by team">
+              <option value="All">All Teams</option>
+              <option value="Electrical Team">Electrical Team</option>
+              <option value="Plumbing Staff">Plumbing Staff</option>
+              <option value="IT &amp; Network Support">IT &amp; Network Support</option>
+              <option value="Housekeeping Team">Housekeeping Team</option>
+              <option value="Carpentry &amp; Furniture">Carpentry &amp; Furniture</option>
+              <option value="General Maintenance">General Maintenance</option>
+            </select>
+            <select id="admStaffStatusFilter" aria-label="Filter staff by status">
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+            <button id="admOpenAddStaffBtn" class="btn btn-primary btn-sm" type="button">+ Add Staff</button>
+          </div>
+          <div class="table-wrap">
+            <table class="complaints-table staff-directory-table">
+              <thead>
+                <tr>
+                  <th>Staff Member</th>
+                  <th>Employee ID</th>
+                  <th>Team</th>
+                  <th>Contact</th>
+                  <th>Assigned</th>
+                  <th>Resolved</th>
+                  <th>Points</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admStaffTableBody"></tbody>
+            </table>
+          </div>
+          <div id="admStaffEmpty" class="empty-state hidden">No maintenance staff members match your filters.</div>
+        </section>
+      </section>
+
+      <!-- Admin Leaderboard Section (Shown on Leaderboard) -->
+      <section id="admLeaderboardSection" class="hidden">
+        <div id="admLeaderboardPodium" class="podium-grid"></div>
+
+        <section class="card table-card" style="margin-top: 20px;">
+          <div class="toolbar" style="margin-bottom: 14px;">
+            <div class="filter-pills" id="admLeaderboardPeriodPills">
+              <button class="pill active" type="button" data-lb-period="all">All-Time</button>
+              <button class="pill" type="button" data-lb-period="this_month">This Month</button>
+              <button class="pill" type="button" data-lb-period="prev_month">Previous Month</button>
+            </div>
+            <div class="head-actions">
+              <input id="admLbSearchInput" class="search-input" type="search" placeholder="Search staff name..." />
+              <select id="admLbTeamFilter" aria-label="Filter leaderboard by team">
+                <option value="All">All Teams</option>
+                <option value="Electrical Team">Electrical Team</option>
+                <option value="Plumbing Staff">Plumbing Staff</option>
+                <option value="IT &amp; Network Support">IT &amp; Network Support</option>
+                <option value="Housekeeping Team">Housekeeping Team</option>
+                <option value="Carpentry &amp; Furniture">Carpentry &amp; Furniture</option>
+                <option value="General Maintenance">General Maintenance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="complaints-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Staff Member</th>
+                  <th>Maintenance Team</th>
+                  <th>Current Month</th>
+                  <th>All-Time Points</th>
+                  <th>Resolved</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="admLeaderboardBody"></tbody>
+            </table>
+          </div>
+          <div id="admLeaderboardEmpty" class="empty-state hidden">No active staff members match your filters.</div>
+        </section>
+      </section>
+
+      <!-- QR Code Management Section (Shown on QR Code Management) -->
+      <section id="admLocationsSection" class="hidden">
+        <section class="stats-grid loc-stats-grid" style="margin-bottom: 20px;">
+          <article class="stat-card">
+            <span class="stat-label">Total Registered Locations</span>
+            <strong id="admLocTotal" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-progress">
+            <span class="stat-label">Total Active QR Codes</span>
+            <strong id="admLocActive" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-resolved">
+            <span class="stat-label">Complaints via QR Codes</span>
+            <strong id="admLocQrComplaints" class="stat-value">0</strong>
+          </article>
+        </section>
+
+        <section class="card table-card">
+          <div class="toolbar">
+            <div>
+              <h2 style="margin:0; font-size:1.08rem;">Campus Locations &amp; QR Codes</h2>
+              <p class="page-sub" style="margin-top:2px;">Generate, print, and manage permanent QR labels for campus rooms and facilities.</p>
+            </div>
+            <button id="admOpenAddLocBtn" class="btn btn-primary" type="button">+ Add New Location</button>
+          </div>
+
+          <div class="toolbar loc-filter-toolbar" style="margin-bottom: 16px;">
+            <input id="admLocSearch" class="search-input" type="search" placeholder="Search location name, building, or floor..." />
+            <select id="admLocFilterArea" aria-label="Filter by Area Type">
+              <option value="All">All Area Types</option>
+              <option value="Classroom">Classroom</option>
+              <option value="Computer Laboratory">Computer Laboratory</option>
+              <option value="Science Laboratory">Science Laboratory</option>
+              <option value="Library">Library</option>
+              <option value="Washroom">Washroom</option>
+              <option value="Staff Room">Staff Room</option>
+              <option value="Office">Office</option>
+              <option value="Corridor">Corridor</option>
+              <option value="Other">Other</option>
+            </select>
+            <select id="admLocFilterBuilding" aria-label="Filter by Building">
+              <option value="All">All Buildings</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="complaints-table locations-table">
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Building</th>
+                  <th>Floor</th>
+                  <th>Area Type</th>
+                  <th>QR Status</th>
+                  <th class="th-num">Complaints</th>
+                  <th class="th-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admLocationsBody"></tbody>
+            </table>
+          </div>
+          <div id="admLocationsEmpty" class="empty-state hidden">No campus locations match your filters.</div>
+        </section>
+      </section>
+
+      <!-- Admin Settings Section (Shown on Settings) -->
+      <section id="admSettingsSection" class="settings-grid hidden">
+        <article class="card">
+          <div class="card-head">
+            <h2>Administrator Profile</h2>
+            <p>Active account details retrieved from the authentication server.</p>
+          </div>
+          <div class="modal-meta-grid">
+            <div><span class="meta-label">Full Name</span><strong id="admSetName">-</strong></div>
+            <div><span class="meta-label">Admin ID</span><strong id="admSetEmail">-</strong></div>
+            <div><span class="meta-label">Role</span><strong id="admSetRole">Administrator</strong></div>
+            <div><span class="meta-label">Department</span><strong id="admSetDept">Administration</strong></div>
+            <div><span class="meta-label">Designation</span><strong id="admSetDesignation">Campus Maintenance Admin</strong></div>
+            <div><span class="meta-label">Session Security</span><strong>HTTP-Only Cookie + CSRF</strong></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Account Security</h2>
+            <p>Update your administrator password. Other active sessions will be signed out.</p>
+          </div>
+          <form id="admSettingsPasswordForm">
+            <div class="form-group">
+              <label for="admSetCurrentPw">Current Password</label>
+              <div class="password-wrap">
+                <input id="admSetCurrentPw" type="password" required />
+                <button class="pw-toggle-btn" type="button" data-toggle-pw="admSetCurrentPw" aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="admSetNewPw">New Password (min 8 chars)</label>
+                <div class="password-wrap">
+                  <input id="admSetNewPw" type="password" minlength="8" required />
+                  <button class="pw-toggle-btn" type="button" data-toggle-pw="admSetNewPw" aria-label="Show password">Show</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="admSetConfirmPw">Confirm New Password</label>
+                <div class="password-wrap">
+                  <input id="admSetConfirmPw" type="password" minlength="8" required />
+                  <button class="pw-toggle-btn" type="button" data-toggle-pw="admSetConfirmPw" aria-label="Show password">Show</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button id="admSetPwSubmitBtn" class="btn btn-primary" type="submit">Update Password</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card settings-wide">
+          <div class="card-head">
+            <h2>System Configuration</h2>
+            <p>Planned enterprise controls not yet implemented in Phase 1.</p>
+          </div>
+          <div class="settings-planned-list">
+            <div class="settings-planned-row">
+              <div>
+                <strong>Email &amp; SMTP Notifications</strong>
+                <p>Automated alerts for new complaints and password resets.</p>
+              </div>
+              <span class="badge badge-low">Not Implemented Yet</span>
+            </div>
+            <div class="settings-planned-row">
+              <div>
+                <strong>SLA Escalation Rules</strong>
+                <p>Automatic priority escalation for unresolved tickets.</p>
+              </div>
+              <span class="badge badge-low">Not Implemented Yet</span>
+            </div>
+            <div class="settings-planned-row">
+              <div>
+                <strong>Database Complaint Persistence</strong>
+                <p>Centralized PostgreSQL storage for complaints and status history.</p>
+              </div>
+              <span class="badge badge-resolved">Active</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ADMIN SECTION: CENTRALIZED DATA & REPORTS -->
+      <section id="admSecReports" class="hidden">
+        <section class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 20px;">
+          <article class="stat-card">
+            <span class="stat-label">Available Datasets</span>
+            <strong id="repTotalDatasets" class="stat-value">9</strong>
+          </article>
+          <article class="stat-card stat-progress">
+            <span class="stat-label">Total Records Available</span>
+            <strong id="repTotalRecords" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-resolved">
+            <span class="stat-label">Last Successful Export</span>
+            <strong id="repLastExport" class="stat-value" style="font-size: 1rem;">No exports yet</strong>
+          </article>
+        </section>
+
+        <div class="reports-grid">
+          <section class="card">
+            <div class="analytics-head" style="margin-bottom: 14px;">
+              <div>
+                <h2 style="margin:0; font-size:1.05rem;">Select Datasets</h2>
+                <span class="analytics-note">Select one dataset for CSV, or multiple datasets for a ZIP archive.</span>
+              </div>
+              <button id="repSelectAllBtn" class="btn btn-outline btn-sm" type="button">Select All</button>
+            </div>
+            <div id="repDatasetsList" class="reports-datasets-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="analytics-head" style="margin-bottom: 14px;">
+              <div>
+                <h2 style="margin:0; font-size:1.05rem;">Export Filters</h2>
+                <span class="analytics-note">Server-side filtering applied before generating CSV.</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="repScope">Record Scope</label>
+              <select id="repScope">
+                <option value="all">All Records</option>
+                <option value="filtered">Filtered Records</option>
+              </select>
+            </div>
+
+            <div id="repFilterFields">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="repDateFrom">Date From</label>
+                  <input id="repDateFrom" type="date" />
+                </div>
+                <div class="form-group">
+                  <label for="repDateTo">Date To</label>
+                  <input id="repDateTo" type="date" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="repStatus">Complaint Status</label>
+                  <select id="repStatus">
+                    <option value="">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="repPriority">Priority</label>
+                  <select id="repPriority">
+                    <option value="">All Priorities</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="repTeam">Maintenance Team</label>
+                  <select id="repTeam">
+                    <option value="">All Teams</option>
+                    <option value="Electrical Team">Electrical Team</option>
+                    <option value="Plumbing Staff">Plumbing Staff</option>
+                    <option value="IT &amp; Network Support">IT &amp; Network Support</option>
+                    <option value="Housekeeping Team">Housekeeping Team</option>
+                    <option value="Carpentry &amp; Furniture">Carpentry &amp; Furniture</option>
+                    <option value="General Maintenance">General Maintenance</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="repStaff">Staff Member</label>
+                  <select id="repStaff">
+                    <option value="">All Staff Members</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="reports-preview-box">
+              <div class="analytics-head" style="margin-bottom: 10px;">
+                <h3 style="margin:0; font-size:0.95rem;">Export Preview</h3>
+                <button id="repRefreshPreviewBtn" class="link-btn" type="button">Refresh Preview</button>
+              </div>
+              <div class="reports-preview-meta">
+                <div><span>Selected Dataset(s):</span> <strong id="repPrevDatasets">Complaints</strong></div>
+                <div><span>Applied Filters:</span> <strong id="repPrevFilters">All records</strong></div>
+                <div><span>Matching Records:</span> <strong id="repPrevCount">0</strong></div>
+                <div><span>Expected Filename:</span> <strong id="repPrevFilename">fixora-complaints.csv</strong></div>
+              </div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 16px;">
+              <button id="admExportCsvBtn" class="btn btn-primary btn-full" type="button">EXPORT CSV</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ADMIN SECTION: ALL NOTIFICATIONS -->
+      <section id="admSecNotifications" class="hidden">
+        <div class="page-head">
+          <div>
+            <h1>Notifications</h1>
+            <p class="page-sub">Alerts for newly submitted student and QR campus complaints.</p>
+          </div>
+          <div class="head-actions">
+            <button id="admNotifMarkAllBtn" class="btn btn-outline btn-sm" type="button">Mark All as Read</button>
+          </div>
+        </div>
+
+        <section class="card table-card">
+          <div class="toolbar">
+            <div class="filter-pills" id="admNotifFilterPills">
+              <button class="pill active" type="button" data-notif-filter="all">All</button>
+              <button class="pill" type="button" data-notif-filter="unread">Unread</button>
+              <button class="pill" type="button" data-notif-filter="read">Read</button>
+            </div>
+            <select id="admNotifTypeFilter" class="notif-type-select" aria-label="Filter notifications by type">
+              <option value="all">All Types</option>
+              <option value="new_complaint">New Complaints</option>
+              <option value="new_qr_complaint">QR Complaints</option>
+            </select>
+          </div>
+
+          <div id="admNotifList" class="notif-page-list"></div>
+          <div id="admNotifEmpty" class="empty-state hidden">You're all caught up! No notifications to show.</div>
+
+          <div id="admNotifPagination" class="pagination-bar hidden">
+            <button id="admNotifPrevBtn" class="btn btn-outline btn-sm" type="button">Previous</button>
+            <span id="admNotifPageInfo" class="page-info">Page 1 of 1</span>
+            <button id="admNotifNextBtn" class="btn btn-outline btn-sm" type="button">Next</button>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       4. COMPLAINT DETAIL & ADMIN UPDATE MODAL
+       ========================================================= -->
+  <div id="complaintModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="modalComplaintId" class="complaint-id">1001</span>
+          <h2 id="modalTitle">Complaint Title</h2>
+        </div>
+        <button id="closeModalBtn" class="icon-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 4-Step Visual Timeline -->
+        <div id="modalStepper"></div>
+
+        <div class="modal-meta-grid">
+          <div><span class="meta-label">Category</span><strong id="modalCategory"></strong></div>
+          <div><span class="meta-label">Location</span><strong id="modalLocation"></strong></div>
+          <div><span class="meta-label">Priority</span><strong id="modalPriority"></strong></div>
+          <div><span class="meta-label">Assigned Team</span><strong id="modalAssignedTeam">Unassigned</strong></div>
+          <div><span class="meta-label">Reported By</span><strong id="modalStudent"></strong></div>
+          <div><span class="meta-label">Submitted On</span><strong id="modalCreated"></strong></div>
+          <div><span class="meta-label">Last Updated</span><strong id="modalUpdated"></strong></div>
+        </div>
+
+        <div class="modal-section">
+          <h3>Problem Description</h3>
+          <p id="modalDescription" class="modal-desc"></p>
+        </div>
+
+        <div id="modalPhotoSection" class="modal-section hidden">
+          <h3>Attached Photo</h3>
+          <img id="modalPhoto" class="modal-photo" loading="lazy" alt="Complaint attachment" />
+        </div>
+
+        <div id="modalHistorySection" class="modal-section hidden">
+          <h3>Status History</h3>
+          <div id="modalHistoryList" class="history-list"></div>
+        </div>
+
+        <!-- Read-only remark view (for Students) -->
+        <div id="studentRemarkBox" class="remark-box hidden">
+          <div class="remark-head">
+            <strong>Administration Update</strong>
+            <span id="modalAssignedReadOnly" class="assigned-pill"></span>
+          </div>
+          <p id="modalRemarkReadOnly"></p>
+        </div>
+
+        <!-- Editable controls (for Admin only) -->
+        <form id="adminUpdateForm" class="admin-update-form hidden">
+          <h3>Update Complaint Status</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editStatus">Status</label>
+              <select id="editStatus" required>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editAssignedTo">Assign Maintenance Team</label>
+              <select id="editAssignedTo">
+                <option value="Unassigned">Unassigned</option>
+                <option value="Electrical Team">Electrical Team</option>
+                <option value="Plumbing Staff">Plumbing Staff</option>
+                <option value="IT &amp; Network Support">IT &amp; Network Support</option>
+                <option value="Housekeeping Team">Housekeeping Team</option>
+                <option value="Carpentry &amp; Furniture">Carpentry &amp; Furniture</option>
+                <option value="General Maintenance">General Maintenance</option>
+              </select>
+            </div>
+          </div>
+          <div id="editResolvedByWrap" class="form-group hidden">
+            <label for="editResolverTrigger">Resolved By (Required for Resolved status) *</label>
+            <input id="editResolvedBy" type="hidden" value="" />
+            <div id="resolverPicker" class="resolver-picker">
+              <button id="editResolverTrigger" class="resolver-trigger" type="button" aria-expanded="false">
+                <span id="editResolverTriggerText">Select active maintenance staff...</span>
+                <span aria-hidden="true">&#9662;</span>
+              </button>
+              <div id="editResolverMenu" class="resolver-menu hidden">
+                <input
+                  id="editResolverSearch"
+                  class="resolver-search"
+                  type="search"
+                  placeholder="Search staff by name or team..."
+                  autocomplete="off"
+                />
+                <div id="editResolverOptions" class="resolver-options"></div>
+                <button id="quickAddStaffOption" class="resolver-quick-add" type="button">
+                  + Add New Staff Member
+                </button>
+              </div>
+            </div>
+            <div id="editPointsPreview" class="points-preview hidden"></div>
+          </div>
+          <div class="form-group">
+            <label for="editRemark">Admin Remark (Visible to Student)</label>
+            <textarea
+              id="editRemark"
+              rows="3"
+              placeholder="Write a clear update, e.g. Technician assigned and work scheduled..."
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <button id="cancelModalBtn" class="btn btn-outline" type="button">Cancel</button>
+            <button class="btn btn-primary" type="submit">Save Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       5. FORCE PASSWORD CHANGE MODAL (Initial Admin Login)
+       ========================================================= -->
+  <div id="forcePasswordModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="forcePwTitle">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-head">
+        <div>
+          <span class="complaint-id">Security Required</span>
+          <h2 id="forcePwTitle">Change Initial Password</h2>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="form-hint" style="margin-bottom: 4px;">
+          For security, you must change your temporary password before accessing the dashboard.
+        </p>
+        <form id="forcePasswordForm">
+          <div class="form-group">
+            <label for="forceCurrentPassword">Current Password</label>
+            <div class="password-wrap">
+              <input id="forceCurrentPassword" type="password" required />
+              <button class="pw-toggle-btn" type="button" data-toggle-pw="forceCurrentPassword" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="forceNewPassword">New Password (Minimum 8 characters)</label>
+            <div class="password-wrap">
+              <input id="forceNewPassword" type="password" minlength="8" required />
+              <button class="pw-toggle-btn" type="button" data-toggle-pw="forceNewPassword" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="forceConfirmPassword">Confirm New Password</label>
+            <div class="password-wrap">
+              <input id="forceConfirmPassword" type="password" minlength="8" required />
+              <button class="pw-toggle-btn" type="button" data-toggle-pw="forceConfirmPassword" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="forceLogoutBtn" class="btn btn-outline" type="button">Logout</button>
+            <button id="forcePasswordSubmitBtn" class="btn btn-primary" type="submit">Save New Password</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       6. INDIVIDUAL STAFF PERFORMANCE & LEDGER MODAL
+       ========================================================= -->
+  <div id="staffPerfModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="staffPerfName">
+    <div class="modal-card" style="max-width: 740px;">
+      <div class="modal-head">
+        <div>
+          <span id="staffPerfTeamBadge" class="complaint-id">Team</span>
+          <h2 id="staffPerfName">Staff Member</h2>
+        </div>
+        <button id="closeStaffPerfModalBtn" class="icon-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-grid">
+          <div><span class="meta-label">Total Earned Points</span><strong id="spTotalPoints">0</strong></div>
+          <div><span class="meta-label">Current Month Points</span><strong id="spMonthPoints">0</strong></div>
+          <div><span class="meta-label">Total Resolved</span><strong id="spTotalResolved">0</strong></div>
+          <div><span class="meta-label">Resolved This Month</span><strong id="spMonthResolved">0</strong></div>
+        </div>
+
+        <div class="modal-section">
+          <h3>Priority Breakdown</h3>
+          <div id="spPriorityChart" class="category-chart" style="grid-template-columns: repeat(3, 1fr);"></div>
+        </div>
+
+        <div class="modal-section">
+          <h3>Points Transaction Ledger</h3>
+          <div class="table-wrap">
+            <table class="complaints-table" style="min-width: 560px;">
+              <thead>
+                <tr>
+                  <th>Tx ID</th>
+                  <th>Type</th>
+                  <th>Complaint</th>
+                  <th>Points</th>
+                  <th>Reason</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="spLedgerBody"></tbody>
+            </table>
+          </div>
+          <div id="spLedgerEmpty" class="empty-state hidden">No points transactions recorded yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       7. QUICK ADD STAFF MODAL (WITHOUT LEAVING COMPLAINT MODAL)
+       ========================================================= -->
+  <div id="quickStaffModal" class="modal-backdrop hidden" style="z-index: 120;" role="dialog" aria-modal="true" aria-labelledby="quickStaffTitle">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-head">
+        <div>
+          <span class="complaint-id">Quick Add</span>
+          <h2 id="quickStaffTitle">Add Maintenance Staff</h2>
+        </div>
+        <button id="closeQuickStaffModalBtn" class="icon-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="quickStaffForm">
+          <div class="form-group">
+            <label for="quickStaffName">Full Name *</label>
+            <input id="quickStaffName" type="text" minlength="2" maxlength="150" placeholder="e.g. Rajesh Kumar" required />
+          </div>
+          <div class="form-group">
+            <label for="quickStaffTeam">Maintenance Team *</label>
+            <select id="quickStaffTeam" required>
+              <option value="Electrical Team">Electrical Team</option>
+              <option value="Plumbing Staff">Plumbing Staff</option>
+              <option value="IT &amp; Network Support">IT &amp; Network Support</option>
+              <option value="Housekeeping Team">Housekeeping Team</option>
+              <option value="Carpentry &amp; Furniture">Carpentry &amp; Furniture</option>
+              <option value="General Maintenance">General Maintenance</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button id="cancelQuickStaffBtn" class="btn btn-outline" type="button">Cancel</button>
+            <button id="quickStaffSubmitBtn" class="btn btn-primary" type="submit">Save &amp; Select</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8. ADD / EDIT LOCATION MODAL
+       ========================================================= -->
+  <div id="locationFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="locModalTitle">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-head">
+        <div>
+          <span class="complaint-id">Campus Location</span>
+          <h2 id="locModalTitle">Add New Location</h2>
+        </div>
+        <button id="closeLocModalBtn" class="icon-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="locationForm">
+          <input id="locEditId" type="hidden" value="" />
+          <div class="form-row">
+            <div class="form-group">
+              <label for="locNameInput">Location Name *</label>
+              <input id="locNameInput" type="text" minlength="2" maxlength="120" placeholder="e.g. Classroom 101" required />
+            </div>
+            <div class="form-group">
+              <label for="locBuildingInput">Building / Block *</label>
+              <input id="locBuildingInput" type="text" minlength="2" maxlength="120" placeholder="e.g. Academic Block A" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="locFloorInput">Floor *</label>
+              <input id="locFloorInput" type="text" maxlength="60" placeholder="e.g. 1st Floor" required />
+            </div>
+            <div class="form-group">
+              <label for="locAreaTypeInput">Area Type *</label>
+              <select id="locAreaTypeInput" required>
+                <option value="Classroom">Classroom</option>
+                <option value="Computer Laboratory">Computer Laboratory</option>
+                <option value="Science Laboratory">Science Laboratory</option>
+                <option value="Library">Library</option>
+                <option value="Washroom">Washroom</option>
+                <option value="Staff Room">Staff Room</option>
+                <option value="Office">Office</option>
+                <option value="Corridor">Corridor</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="locDescInput">Additional Location Description (Optional)</label>
+            <textarea id="locDescInput" rows="2" maxlength="500" placeholder="Optional landmark or notes..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button id="cancelLocModalBtn" class="btn btn-outline" type="button">Cancel</button>
+            <button id="locSubmitBtn" class="btn btn-primary" type="submit">Save Location</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       9. QR PREVIEW & PRINTABLE LABEL MODAL
+       ========================================================= -->
+  <div id="qrPreviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalLocName">
+    <div class="modal-card qr-modal-card">
+      <div class="modal-head qr-modal-head no-print">
+        <div>
+          <span class="complaint-id">Location QR Code</span>
+          <h2 style="margin: 6px 0 0; font-size: 1.18rem;">Printable QR Label</h2>
+        </div>
+        <button id="closeQrModalBtn" class="icon-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="qr-modal-body">
+        <div id="qrPrintableLabel" class="qr-label-card">
+          <div class="qr-label-brand">
+            <div class="brand-mark" style="width: 32px; height: 32px;" aria-hidden="true">
+              <svg class="fixora-mark-svg" viewBox="0 0 40 40">
+                <use href="#fixora-mark" />
+              </svg>
+            </div>
+            <span class="qr-label-wordmark">FIXORA</span>
+          </div>
+          <h3 id="qrModalLocName" class="qr-label-title">Location Name</h3>
+          <p id="qrModalLocSub" class="qr-label-sub">Building • Floor</p>
+          <div class="qr-img-wrap">
+            <img id="qrModalImg" alt="Location QR Code" />
+          </div>
+          <p class="qr-label-cta">Scan to Report a Problem</p>
+          <p id="qrModalUrlText" class="qr-label-url no-print"></p>
+        </div>
+      </div>
+
+      <div class="qr-modal-footer no-print">
+        <button id="qrRegenerateBtn" class="btn btn-outline" type="button">Regenerate QR</button>
+        <div class="qr-footer-primary">
+          <button id="qrPrintBtn" class="btn btn-outline" type="button">Print QR</button>
+          <a id="qrDownloadBtn" class="btn btn-primary" download="fixora-qr.png" href="#">Download PNG</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       10. DELETE LOCATION CONFIRMATION MODAL
+       ========================================================= -->
+  <div id="deleteLocationModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteLocTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <div>
+          <span class="complaint-id" style="color: var(--danger-text); background: var(--danger-bg);">Confirm Deletion</span>
+          <h2 id="deleteLocTitle" style="margin: 6px 0 0; font-size: 1.15rem;">Delete Campus Location?</h2>
+        </div>
+        <button id="closeDeleteLocBtn" class="icon-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 18px 22px; display: flex; flex-direction: column; gap: 12px;">
+        <div class="loc-delete-summary">
+          <strong id="deleteLocName">Location Name</strong>
+          <span id="deleteLocMeta" class="page-sub" style="margin: 2px 0 0; font-size: 0.84rem;">Building • Floor</span>
+        </div>
+        <p class="loc-delete-warning">
+          Deleting this location will immediately invalidate its QR code. Any printed QR label for this location will stop working.
+        </p>
+        <p id="deleteLocComplaintNote" class="page-sub hidden" style="margin: 0; font-size: 0.82rem; color: var(--primary-dark);">
+        </p>
+        <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+          <button id="cancelDeleteLocBtn" class="btn btn-outline" type="button">Cancel</button>
+          <button id="confirmDeleteLocBtn" class="btn btn-danger" type="button">Delete Location</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Portal Menu for Location Row Actions -->
+  <div id="locFloatingMenu" class="row-menu-dropdown loc-floating-menu hidden" role="menu" aria-label="Location actions"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/app.js"></script>
+  <script type="module" src="js/motion/index.js"></script>
+</body>
+</html>

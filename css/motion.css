@@ -1,0 +1,553 @@
+/* ==========================================================================
+   FIXORA — Centralized GPU-Accelerated Motion Design System (15 Effects)
+   Compositor-only animations (transform, opacity, clip-path)
+   ========================================================================== */
+
+:root {
+  --fx-ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --fx-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fx-dur-micro: 180ms;
+  --fx-dur-view: 340ms;
+  --fx-dur-reveal: 520ms;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* --------------------------------------------------------------------------
+   Effect 6: Continuous Top Scroll Progress Bar (GPU scaleX + subtle glow)
+   -------------------------------------------------------------------------- */
+.fx-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  background: linear-gradient(90deg, #38a9e8 0%, #168bcb 60%, #105f8f 100%);
+  box-shadow: 0 0 8px rgba(22, 139, 203, 0.45);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--fx-scroll, 0));
+  opacity: 0;
+  transition: opacity 0.2s var(--fx-ease-quint);
+  will-change: transform;
+}
+
+.fx-scroll-progress.is-active {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Effect 4: Staggered Text / Word Reveal & Scroll-Triggered Card Reveals
+   -------------------------------------------------------------------------- */
+[data-fx-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity var(--fx-dur-reveal) var(--fx-ease-quint),
+    transform var(--fx-dur-reveal) var(--fx-ease-quint);
+  will-change: opacity, transform;
+}
+
+[data-fx-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.fx-word-clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.fx-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 100%, 0);
+  transition:
+    opacity 460ms var(--fx-ease-quint),
+    transform 460ms var(--fx-ease-quint);
+  transition-delay: calc(var(--fx-wi, 0) * 45ms);
+  will-change: opacity, transform;
+}
+
+[data-fx-reveal].is-visible .fx-word {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+[data-fx-stagger-item] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.97);
+  transition:
+    opacity 460ms var(--fx-ease-quint),
+    transform 460ms var(--fx-ease-quint);
+  transition-delay: calc(var(--fx-i, 0) * 65ms);
+  will-change: opacity, transform;
+}
+
+[data-fx-stagger-item].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* --------------------------------------------------------------------------
+   Effect 13: Blur-Fade Page & View Transitions
+   -------------------------------------------------------------------------- */
+@keyframes fxBlurFadeIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.fx-view-enter {
+  animation: fxBlurFadeIn var(--fx-dur-view) var(--fx-ease-quint) both;
+}
+
+/* --------------------------------------------------------------------------
+   Effect 5: Smooth Active Tab Pill / Shared Layout Glide
+   -------------------------------------------------------------------------- */
+.fx-glide-host {
+  position: relative;
+}
+
+.fx-glide-host > button,
+.fx-glide-host > .pill,
+.fx-glide-host > .seg-tab,
+.fx-glide-host > .staff-nav-tab {
+  position: relative;
+  z-index: 1;
+}
+
+.fx-glide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 10px;
+  background: rgba(22, 139, 203, 0.14);
+  border: 1px solid rgba(22, 139, 203, 0.24);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 300ms var(--fx-ease-quint),
+    width 300ms var(--fx-ease-quint),
+    height 300ms var(--fx-ease-quint),
+    opacity 180ms ease;
+  will-change: transform, width, height;
+}
+
+/* --------------------------------------------------------------------------
+   Effect 14: Smooth Accordion, Modal & Dropdown Expand
+   -------------------------------------------------------------------------- */
+@keyframes fxBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fxModalSpringIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fxDropdownIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.modal-backdrop:not(.hidden) {
+  animation: fxBackdropFade 220ms var(--fx-ease-quint) both;
+}
+
+.modal-backdrop:not(.hidden) .modal {
+  animation: fxModalSpringIn 320ms var(--fx-ease-quint) both;
+}
+
+.notif-dropdown:not(.hidden) {
+  animation: fxDropdownIn 220ms var(--fx-ease-quint) both;
+  transform-origin: top right;
+}
+
+.fx-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--fx-ease-quint), opacity 220ms ease;
+  opacity: 0;
+}
+
+.fx-accordion.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.fx-accordion > .fx-accordion-inner {
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Effects 1, 2, 8 & 15: Magnetic, Spotlight, 3D Tilt, Ripple & Icon Nudge
+   -------------------------------------------------------------------------- */
+.card:not(.podium-slot),
+.stat-card,
+.team-card,
+.staff-cmp-card,
+.complaint-card {
+  position: relative;
+  transition:
+    transform 240ms var(--fx-ease-quint),
+    box-shadow 240ms var(--fx-ease-quint),
+    border-color 220ms ease;
+}
+
+.stat-card:hover,
+.team-card:hover,
+.staff-cmp-card:hover,
+.complaint-card:hover {
+  transform: translate3d(0, -4px, 0);
+}
+
+/* Spotlight Card Glow (blue/cyan for standard cards, soft white for podiums) */
+.fx-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  background: radial-gradient(
+    260px circle at var(--fx-mx, 50%) var(--fx-my, 50%),
+    rgba(22, 139, 203, 0.11),
+    transparent 70%
+  );
+  z-index: 1;
+}
+
+.podium-slot.fx-spotlight::before {
+  background: radial-gradient(
+    260px circle at var(--fx-mx, 50%) var(--fx-my, 50%),
+    rgba(255, 255, 255, 0.24),
+    transparent 70%
+  );
+}
+
+.fx-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Gentle image zoom inside overflow-hidden photo containers */
+.photo-preview-wrap,
+.cmp-photo-wrap,
+.modal-photo-wrap {
+  overflow: hidden;
+}
+
+.photo-preview-wrap img,
+.cmp-photo-wrap img,
+.modal-photo-wrap img {
+  transition: transform 380ms var(--fx-ease-quint);
+}
+
+.photo-preview-wrap:hover img,
+.cmp-photo-wrap:hover img,
+.modal-photo-wrap:hover img {
+  transform: scale(1.03);
+}
+
+/* Tactile Buttons, Icon Nudge & Ripple */
+.btn,
+.icon-btn,
+.nav-item,
+.staff-nav-tab,
+.pill,
+.seg-tab {
+  transition:
+    transform var(--fx-dur-micro) var(--fx-ease-quint),
+    background-color var(--fx-dur-micro) ease,
+    color var(--fx-dur-micro) ease,
+    border-color var(--fx-dur-micro) ease,
+    box-shadow var(--fx-dur-micro) ease;
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn svg {
+  transition: transform 200ms var(--fx-ease-quint);
+}
+
+.btn:hover:not(:disabled) svg {
+  transform: translate3d(2px, 0, 0);
+}
+
+.fx-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.36);
+  pointer-events: none;
+  transform: scale(0);
+  animation: fxRippleExpand 520ms var(--fx-ease-quint) forwards;
+}
+
+.btn-outline .fx-ripple,
+.btn-ghost .fx-ripple {
+  background: rgba(22, 139, 203, 0.2);
+}
+
+@keyframes fxRippleExpand {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Sleek sheen sweep on primary CTAs */
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: -25%;
+  left: -80%;
+  width: 55%;
+  height: 150%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-20deg) translate3d(0, 0, 0);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.btn-primary:hover::after {
+  opacity: 1;
+  transform: skewX(-20deg) translate3d(340%, 0, 0);
+  transition: transform 620ms var(--fx-ease-quint), opacity 150ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   Effect 9 & 10: Marquee Utility & Scroll-Scrubbed Visual Entrance
+   -------------------------------------------------------------------------- */
+.fx-marquee {
+  overflow: hidden;
+  display: flex;
+}
+
+.fx-marquee-track {
+  display: flex;
+  gap: 24px;
+  will-change: transform;
+  animation: fxMarqueeLoop 28s linear infinite;
+}
+
+.fx-marquee:hover .fx-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes fxMarqueeLoop {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+[data-fx-scrub] {
+  transition: transform 420ms var(--fx-ease-quint), opacity 420ms var(--fx-ease-quint);
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   Effect 12: Skeleton Shimmer Loading & Progress Bar Draw-In
+   -------------------------------------------------------------------------- */
+@keyframes fxSkeletonShimmer {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+
+.skeleton-card,
+.skeleton-cmp-card,
+.fx-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.22) !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.skeleton-card::after,
+.skeleton-cmp-card::after,
+.fx-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: fxSkeletonShimmer 1.35s ease-in-out infinite !important;
+}
+
+@keyframes fxBarDraw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.bar-fill,
+.cat-bar-fill,
+[data-fx-bar] {
+  transform-origin: 0 50%;
+  animation: fxBarDraw 620ms var(--fx-ease-quint) both;
+}
+
+/* --------------------------------------------------------------------------
+   Effect 11: Ambient Drifting Gradient Blobs (GPU transform & opacity only)
+   -------------------------------------------------------------------------- */
+.fx-ambient-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fx-ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  opacity: 0.4;
+}
+
+/* Keep the garden photo on .auth-view unobstructed */
+.auth-view .fx-ambient-grid {
+  display: none;
+}
+
+.fx-ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(221, 242, 255, 0.22) 0%, rgba(22, 139, 203, 0.08) 45%, rgba(16, 95, 143, 0) 72%);
+  will-change: transform;
+}
+
+.auth-view .fx-ambient-orb {
+  opacity: 0.32;
+}
+
+.fx-ambient-orb--1 {
+  width: 420px;
+  height: 420px;
+  top: -120px;
+  left: -80px;
+  animation: fxOrbDrift1 18s ease-in-out infinite alternate;
+}
+
+.fx-ambient-orb--2 {
+  width: 360px;
+  height: 360px;
+  bottom: -100px;
+  right: -60px;
+  animation: fxOrbDrift2 22s ease-in-out infinite alternate;
+}
+
+@keyframes fxOrbDrift1 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(42px, 28px, 0) scale(1.06); }
+}
+
+@keyframes fxOrbDrift2 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-38px, -24px, 0) scale(1.08); }
+}
+
+.auth-view,
+.staff-main-wrap {
+  position: relative;
+}
+
+.auth-view > .auth-shell,
+.staff-main-wrap > .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Accessibility: Reduced Motion Fallback (Opacity Only)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .fx-scroll-progress,
+  .fx-ambient-orb,
+  .fx-marquee-track,
+  .btn-primary::after,
+  .skeleton-card::after,
+  .skeleton-cmp-card::after,
+  .fx-skeleton::after,
+  .bar-fill,
+  .cat-bar-fill,
+  [data-fx-bar] {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-fx-reveal],
+  .fx-word,
+  [data-fx-stagger-item] {
+    transform: none !important;
+    transition: opacity 150ms ease !important;
+    transition-delay: 0ms !important;
+  }
+
+  .fx-view-enter,
+  .modal-backdrop:not(.hidden),
+  .modal-backdrop:not(.hidden) .modal,
+  .notif-dropdown:not(.hidden) {
+    animation: fxBackdropFade 150ms ease both !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .stat-card:hover,
+  .team-card:hover,
+  .staff-cmp-card:hover,
+  .complaint-card:hover,
+  .btn:hover:not(:disabled) svg,
+  .btn:active:not(:disabled),
+  .icon-btn:active:not(:disabled) {
+    transform: none !important;
+  }
+}
