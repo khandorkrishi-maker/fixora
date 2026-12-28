@@ -41,15 +41,17 @@ const isLocal =
   process.env.DATABASE_URL.includes("localhost") ||
   process.env.DATABASE_URL.includes("127.0.0.1");
 
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: isLocal ? false : { rejectUnauthorized: false },
-  max: 10,
-  idleTimeoutMillis: 30000,
+  max: isServerless ? 3 : 10,
+  idleTimeoutMillis: isServerless ? 10000 : 30000,
   connectionTimeoutMillis: 20000,
   statement_timeout: 15000,
   query_timeout: 15000,
-  keepAlive: true,
+  keepAlive: !isServerless,
   keepAliveInitialDelayMillis: 10000
 });
 

@@ -88,8 +88,25 @@ app.use("/api", (req, res, next) => {
 
 // API routes
 app.use("/api", generalApiLimiter, validateOrigin);
-app.get("/api/health", (req, res) => {
-  res.json({ ok: true });
+app.get("/api/health", async (req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    return res.json({ ok: true, db: "connected" });
+  } catch (err) {
+    const mapped = mapPostgresError(err);
+    logEvent("error", "healthcheck_db_failed", {
+      requestId: req.requestId,
+      code: err && err.code,
+      name: err && err.name,
+      message: err && err.message
+    });
+    return res.status(503).json({
+      ok: false,
+      db: "unavailable",
+      code: mapped ? mapped.code : (err && err.code ? String(err.code) : "DB_ERROR"),
+      requestId: req.requestId
+    });
+  }
 });
 app.use("/api/auth", authRoutes);
 app.use("/api/student", studentRoutes);
@@ -166,7 +183,9 @@ app.use((err, req, res, next) => {
     method: req.method,
     path: req.originalUrl,
     name: err && err.name,
-    message: err && err.message
+    code: err && err.code,
+    message: err && err.message,
+    stack: err && err.stack
   });
 
   return res.status(500).json({

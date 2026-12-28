@@ -57,11 +57,36 @@ function mapPostgresError(err) {
     case "22P02":
     case "22001":
       return new ValidationError("Invalid parameter format or length.");
+    case "42P01":
+    case "42703":
+      return new AppError(
+        "Database schema is not initialized. Please run database migrations.",
+        500,
+        "SCHEMA_MISMATCH"
+      );
+    case "28P01":
+    case "28000":
+    case "3D000":
+      return new AppError(
+        "Database authentication or configuration failed.",
+        503,
+        "DB_AUTH_FAILED"
+      );
     case "57014":
       return new AppError("Database query timed out. Please try again.", 504, "DB_TIMEOUT");
     case "08006":
     case "08001":
+    case "08P01":
     case "57P01":
+    case "53300":
+    case "53000":
+    case "ENOTFOUND":
+    case "ECONNREFUSED":
+    case "ETIMEDOUT":
+    case "ECONNRESET":
+    case "EAI_AGAIN":
+    case "DEPTH_ZERO_SELF_SIGNED_CERT":
+    case "SELF_SIGNED_CERT_IN_CHAIN":
       return new AppError("Database service temporarily unavailable.", 503, "DB_UNAVAILABLE");
     default:
       return null;
