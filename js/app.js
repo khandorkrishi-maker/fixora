@@ -974,8 +974,8 @@
         state.mustChangePassword = false;
         return;
       }
-      const { ok, data } = await apiFetch("/api/auth/me");
-      if (ok && data.user && data.user.role === routeRole) {
+      const { ok, data } = await apiFetch("/api/auth/session");
+      if (ok && data.authenticated && data.user && data.user.role === routeRole) {
         state.currentUser = data.user;
         state.csrfToken = data.csrfToken || "";
         state.mustChangePassword = Boolean(data.mustChangePassword);

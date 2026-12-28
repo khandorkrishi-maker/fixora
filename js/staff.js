@@ -168,8 +168,8 @@
   }
 
   async function restoreStaffSession() {
-    const { ok, data } = await apiFetch("/api/auth/me");
-    if (ok && data.user && data.user.role === "staff") {
+    const { ok, data } = await apiFetch("/api/auth/session");
+    if (ok && data.authenticated && data.user && data.user.role === "staff") {
       state.user = data.user;
       state.csrfToken = data.csrfToken || "";
     } else {

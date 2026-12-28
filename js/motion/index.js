@@ -1,39 +1,30 @@
-import { MOTION_CONFIG, prefersReducedMotion } from "./core.js";
-import { initScrollProgress, initParallax, initScrollScrub } from "./scroll.js";
-import { initRevealSystem, scanReveals } from "./reveal.js";
-import { initPageTransitions, initSharedIndicators } from "./transitions.js";
-import {
-  initMagneticButtons,
-  initCardSpotlight,
-  initCardTilt,
-  initButtonRipples,
-  initCountUps,
-  initAmbientAccents
-} from "./interactions.js";
+(function () {
+  "use strict";
 
-function bootstrapMotion() {
-  initAmbientAccents();
-  initScrollProgress();
-  initParallax();
-  initScrollScrub();
-  initRevealSystem();
-  initPageTransitions();
-  initSharedIndicators();
-  initMagneticButtons();
-  initCardSpotlight();
-  initCardTilt();
-  initButtonRipples();
-  initCountUps();
+  const m = window.FixoraMotion._internal;
 
-  window.FixoraMotion = {
-    config: MOTION_CONFIG,
-    prefersReducedMotion,
-    scanReveals
-  };
-}
+  function bootstrapMotion() {
+    m.initAmbientAccents();
+    m.initScrollProgress();
+    m.initParallax();
+    m.initScrollScrub();
+    m.initRevealSystem();
+    m.initPageTransitions();
+    m.initSharedIndicators();
+    m.initMagneticButtons();
+    m.initCardSpotlight();
+    m.initCardTilt();
+    m.initButtonRipples();
+    m.initCountUps();
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", bootstrapMotion);
-} else {
-  bootstrapMotion();
-}
+    window.FixoraMotion.config = m.MOTION_CONFIG;
+    window.FixoraMotion.prefersReducedMotion = m.prefersReducedMotion;
+    window.FixoraMotion.scanReveals = m.scanReveals;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootstrapMotion);
+  } else {
+    bootstrapMotion();
+  }
+})();

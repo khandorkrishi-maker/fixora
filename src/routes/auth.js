@@ -23,6 +23,7 @@ const { invalidatePrefix } = require("../utils/cache");
 const {
   SESSION_COOKIE_NAME,
   createSession,
+  getSessionFromRequest,
   deleteSession,
   deleteOtherUserSessions,
   deleteAllUserSessions,
@@ -423,6 +424,23 @@ router.post("/staff/login", studentLoginLimiter, async (req, res, next) => {
         mustChangePassword: false
       },
       csrfToken: session.csrfToken
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get("/session", async (req, res, next) => {
+  try {
+    const session = await getSessionFromRequest(req);
+    if (!session) {
+      return res.json({ authenticated: false, user: null });
+    }
+    return res.json({
+      authenticated: true,
+      user: session.user,
+      csrfToken: session.csrfToken,
+      mustChangePassword: session.user.mustChangePassword
     });
   } catch (err) {
     return next(err);
