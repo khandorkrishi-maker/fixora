@@ -6,6 +6,7 @@ const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
 
 const pool = require("./src/db/pool");
+const { ensureMigrations } = require("./src/db/autoMigrate");
 const authRoutes = require("./src/routes/auth");
 const studentRoutes = require("./src/routes/student");
 const adminRoutes = require("./src/routes/admin");
@@ -86,7 +87,15 @@ app.use("/api", (req, res, next) => {
   next();
 });
 
-// API routes
+// API routes (ensure DB schema migrations are applied on cold start)
+app.use("/api", async (req, res, next) => {
+  try {
+    await ensureMigrations();
+    return next();
+  } catch (err) {
+    return next(err);
+  }
+});
 app.use("/api", generalApiLimiter, validateOrigin);
 app.get("/api/health", async (req, res) => {
   try {

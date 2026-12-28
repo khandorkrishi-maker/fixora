@@ -1,0 +1,67 @@
+const fs = require("fs");
+const path = require("path");
+const pool = require("./pool");
+const { logEvent } = require("../utils/logger");
+
+let migrationReady = false;
+let inFlightMigration = null;
+
+async function applyPendingMigrations() {
+  const migrationsDir = path.join(__dirname, "..", "..", "migrations");
+  if (!fs.existsSync(migrationsDir)) {
+    migrationReady = true;
+    return;
+  }
+
+  const files = fs
+    .readdirSync(migrationsDir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+
+  const client = await pool.connect();
+  try {
+    await client.query("SELECT pg_advisory_lock(7391042)");
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS schema_migrations (
+        id SERIAL PRIMARY KEY,
+        filename VARCHAR(255) NOT NULL UNIQUE,
+        applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
+    const appliedRes = await client.query("SELECT filename FROM schema_migrations");
+    const appliedSet = new Set(appliedRes.rows.map((r) => r.filename));
+
+    for (const file of files) {
+      if (appliedSet.has(file)) continue;
+      const sql = fs.readFileSync(path.join(migrationsDir, file), "utf8");
+      await client.query("BEGIN");
+      try {
+        await client.query(sql);
+        await client.query("INSERT INTO schema_migrations (filename) VALUES ($1)", [file]);
+        await client.query("COMMIT");
+        logEvent("info", "auto_migration_applied", { filename: file });
+      } catch (err) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw err;
+      }
+    }
+
+    migrationReady = true;
+  } finally {
+    await client.query("SELECT pg_advisory_unlock(7391042)").catch(() => {});
+    client.release();
+  }
+}
+
+async function ensureMigrations() {
+  if (migrationReady) return;
+  if (!inFlightMigration) {
+    inFlightMigration = applyPendingMigrations().finally(() => {
+      inFlightMigration = null;
+    });
+  }
+  await inFlightMigration;
+}
+
+module.exports = { ensureMigrations };
