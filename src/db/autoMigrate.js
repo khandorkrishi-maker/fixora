@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const pool = require("./pool");
 const { logEvent } = require("../utils/logger");
+const { AppError } = require("../utils/errors");
 
 let migrationReady = false;
 let inFlightMigration = null;
@@ -19,6 +20,7 @@ async function applyPendingMigrations() {
     .sort();
 
   const client = await pool.connect();
+  let currentFile = "init";
   try {
     await client.query("SELECT pg_advisory_lock(7391042)");
     await client.query(`
@@ -34,6 +36,7 @@ async function applyPendingMigrations() {
 
     for (const file of files) {
       if (appliedSet.has(file)) continue;
+      currentFile = file;
       const sql = fs.readFileSync(path.join(migrationsDir, file), "utf8");
       await client.query("BEGIN");
       try {
@@ -43,11 +46,22 @@ async function applyPendingMigrations() {
         logEvent("info", "auto_migration_applied", { filename: file });
       } catch (err) {
         await client.query("ROLLBACK").catch(() => {});
-        throw err;
+        throw new AppError(
+          `Migration ${file} failed (${err.code || err.name || "ERR"}).`,
+          500,
+          "MIGRATION_FAILED"
+        );
       }
     }
 
     migrationReady = true;
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    throw new AppError(
+      `Migration setup failed at ${currentFile} (${err.code || err.name || "ERR"}).`,
+      500,
+      "MIGRATION_FAILED"
+    );
   } finally {
     await client.query("SELECT pg_advisory_unlock(7391042)").catch(() => {});
     client.release();
