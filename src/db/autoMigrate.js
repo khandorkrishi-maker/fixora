@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const bcrypt = require("bcryptjs");
 const pool = require("./pool");
 const { logEvent } = require("../utils/logger");
 const { AppError } = require("../utils/errors");
@@ -10,6 +11,34 @@ let inFlightMigration = null;
 async function applyPendingMigrations() {
   const migrationsDir = path.join(__dirname, "..", "..", "migrations");
   if (!fs.existsSync(migrationsDir)) {
+    const envAdminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    const envAdminPass = process.env.ADMIN_INITIAL_PASSWORD || "";
+    if (envAdminEmail && envAdminPass.length >= 5) {
+      const adminCheck = await client.query("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1");
+      if (adminCheck.rowCount === 0) {
+        const hash = await bcrypt.hash(envAdminPass, 12);
+        const adminName = (process.env.ADMIN_NAME || "Campus Maintenance Admin").trim();
+        await client.query("BEGIN");
+        const uRes = await client.query(
+          `INSERT INTO users (email, password_hash, role, name, must_change_password)
+           VALUES ($1, $2, 'admin', $3, FALSE)
+           ON CONFLICT (email) DO NOTHING
+           RETURNING id`,
+          [envAdminEmail, hash, adminName]
+        );
+        if (uRes.rowCount > 0) {
+          await client.query(
+            `INSERT INTO admin_profiles (user_id, department, designation)
+             VALUES ($1, 'Administration', 'Campus Maintenance Admin')
+             ON CONFLICT DO NOTHING`,
+            [uRes.rows[0].id]
+          );
+          logEvent("info", "auto_admin_seeded", { email: envAdminEmail });
+        }
+        await client.query("COMMIT");
+      }
+    }
+
     migrationReady = true;
     return;
   }
@@ -51,6 +80,34 @@ async function applyPendingMigrations() {
           500,
           "MIGRATION_FAILED"
         );
+      }
+    }
+
+    const envAdminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    const envAdminPass = process.env.ADMIN_INITIAL_PASSWORD || "";
+    if (envAdminEmail && envAdminPass.length >= 5) {
+      const adminCheck = await client.query("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1");
+      if (adminCheck.rowCount === 0) {
+        const hash = await bcrypt.hash(envAdminPass, 12);
+        const adminName = (process.env.ADMIN_NAME || "Campus Maintenance Admin").trim();
+        await client.query("BEGIN");
+        const uRes = await client.query(
+          `INSERT INTO users (email, password_hash, role, name, must_change_password)
+           VALUES ($1, $2, 'admin', $3, FALSE)
+           ON CONFLICT (email) DO NOTHING
+           RETURNING id`,
+          [envAdminEmail, hash, adminName]
+        );
+        if (uRes.rowCount > 0) {
+          await client.query(
+            `INSERT INTO admin_profiles (user_id, department, designation)
+             VALUES ($1, 'Administration', 'Campus Maintenance Admin')
+             ON CONFLICT DO NOTHING`,
+            [uRes.rows[0].id]
+          );
+          logEvent("info", "auto_admin_seeded", { email: envAdminEmail });
+        }
+        await client.query("COMMIT");
       }
     }
 
