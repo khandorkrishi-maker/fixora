@@ -104,6 +104,10 @@ app.use("/css", express.static(path.join(__dirname, "css"), { maxAge: staticMaxA
 app.use("/js", express.static(path.join(__dirname, "js"), { maxAge: staticMaxAge }));
 app.use("/assets", express.static(path.join(__dirname, "assets"), { maxAge: staticMaxAge }));
 
+app.get("/favicon.ico", (req, res) => {
+  res.sendFile(path.join(__dirname, "css", "fixora-mark.svg"));
+});
+
 app.get("/", (req, res) => {
   res.redirect("/student");
 });
