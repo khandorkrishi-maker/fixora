@@ -228,4 +228,6 @@ if (require.main === module) {
     });
 }
 
-module.exports = { app, startServer };
+app.app = app;
+app.startServer = startServer;
+module.exports = app;
